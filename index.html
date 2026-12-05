@@ -4388,9 +4388,9 @@ html[data-sk=revista] #nav button.on{background:transparent!important;color:#d00
 #skin .skn svg{width:16px;height:16px;color:var(--pri);margin-left:auto}
 </style>
 <script>
-{const SK=[['apple','Apple','#f2f2f7','#ffffff','#007aff','#000','10px','-apple-system,system-ui'],['color','Color de obra','#f2f2f7','hsl(210 62% 46%)','hsl(150 55% 40%)','#fff','10px','-apple-system,system-ui'],['taller','Taller','#141414','#1f1f1f','#ffcc00','#f2f2f2','2px','Oswald,system-ui'],['plano','Plano técnico','#0d3b78','#10458a','#ffffff','#eaf3ff','1px',"'Space Mono',monospace"],['suave','Suave','#fff4ec','#ffffff','#e8673c','#3b2a20','14px','Nunito,system-ui'],['revista','Revista','#fafafa','#ffffff','#d0021b','#111','0',"'DM Serif Display',Georgia,serif"]];
+{const SK=[['apple','Apple','#f2f2f7','#ffffff','#007aff','#000','10px','-apple-system,system-ui'],['color','Color de obra','#f2f2f7','hsl(210 62% 46%)','hsl(150 55% 40%)','#fff','10px','-apple-system,system-ui'],['taller','Taller','#141414','#1f1f1f','#ffcc00','#f2f2f2','2px','Oswald,system-ui'],['plano','Plano técnico','#0d3b78','#10458a','#ffffff','#eaf3ff','1px',"'Space Mono',monospace"],['suave','Suave','#fff4ec','#ffffff','#e8673c','#3b2a20','14px','Nunito,system-ui'],['revista','Revista','#fafafa','#ffffff','#d0021b','#111','0',"'DM Serif Display',Georgia,serif"],['bevel','Bevel','#000000','#141418','#2fd47a','#f5f5f7','22px','ui-rounded,-apple-system,system-ui']];
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
-const TC={apple:null,color:null,taller:'#141414',plano:'#0d3b78',suave:'#fff4ec',revista:'#fafafa'};
+const TC={apple:null,color:null,taller:'#141414',plano:'#0d3b78',suave:'#fff4ec',revista:'#fafafa',bevel:null};
 const setSk=k=>{const R=document.documentElement;if(k==='apple')delete R.dataset.sk;else R.dataset.sk=k;try{applyTheme()}catch{}
  if(k!=='apple'&&k!=='color'&&!document.getElementById('skf')){const l=document.createElement('link');l.rel='stylesheet';l.id='skf';l.href=SKF;document.head.appendChild(l)}
  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{if(!m.dataset.o)m.dataset.o=m.content;m.content=TC[k]||m.dataset.o})};
@@ -4995,6 +4995,38 @@ window.mjOpen=(p,save,onClose)=>{let d=document.getElementById('mjd');
 </script>
 <style id="hsolid">html body header,html body header.cmp{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html body header::before{display:none!important}</style>
 <style id="hdown">@media (display-mode:standalone){html body header{padding-top:calc(34px + env(safe-area-inset-top))!important}html body header.cmp{padding-top:calc(26px + env(safe-area-inset-top))!important}body{padding-top:calc(182px + env(safe-area-inset-top))!important}body.wk{padding-top:calc(232px + env(safe-area-inset-top))!important}}</style>
+<style id="skbevel">/* --- Bevel: limpio, tarjetas grandes y redondeadas, cifras redondas, anillos de color --- */
+html[data-sk=bevel]{--bg:#f3f3f6;--card:#ffffff;--tx:#0d0d12;--mut:#8a8a94;--ln:rgba(0,0,0,.06);--g:#0d0d12;--pri:#22c36b;--acc:rgba(34,195,107,.12);--fill:rgba(0,0,0,.045);--hdr:#f3f3f6;--cL:93%;--cT:30%;--r:22px;--rnd:ui-rounded,"SF Pro Rounded",-apple-system,system-ui;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);--bvA:#22c36b;--bvB:#ff8a3d;--bvC:#7c6cff;color-scheme:light}
+html.dark[data-sk=bevel]{--bg:#000000;--card:#141418;--tx:#f5f5f7;--mut:#8b8b95;--ln:rgba(255,255,255,.07);--g:#000;--pri:#2fd47a;--acc:rgba(47,212,122,.14);--fill:rgba(255,255,255,.06);--hdr:#000000;--cL:16%;--cT:86%;--sh:none;color-scheme:dark}
+html[data-sk=bevel] body{background:var(--bg)!important;letter-spacing:-.01em}
+html[data-sk=bevel] header{background:var(--bg)!important;border:0!important;box-shadow:none!important}
+html[data-sk=bevel] #htt{font-family:var(--rnd)!important;font-weight:700!important;letter-spacing:-.8px!important}
+html[data-sk=bevel] .card,html[data-sk=bevel] .stats,html[data-sk=bevel] .kp,html[data-sk=bevel] #prox button,html[data-sk=bevel] .abic,html[data-sk=bevel] .abib,html[data-sk=bevel] .sleg{background:var(--card)!important;border:0!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important}
+html[data-sk=bevel] .stats{overflow:hidden;gap:0}
+html[data-sk=bevel] .stat{background:transparent!important;border:0!important}
+html[data-sk=bevel] .stat b,html[data-sk=bevel] .kp b,html[data-sk=bevel] .oring em,html[data-sk=bevel] .ob .om b{font-family:var(--rnd)!important;font-weight:700!important;letter-spacing:-.5px}
+html[data-sk=bevel] .stat b{font-size:30px!important}
+html[data-sk=bevel] .stat small,html[data-sk=bevel] .kp small{color:var(--mut)!important;font-weight:600!important;letter-spacing:.06em!important;font-size:10.5px!important;text-transform:uppercase}
+html[data-sk=bevel] .stat:nth-child(1) b{color:var(--bvA)!important}
+html[data-sk=bevel] .stat:nth-child(2) b{color:var(--bvB)!important}
+html[data-sk=bevel] .stat:nth-child(3) b{color:var(--bvC)!important}
+html[data-sk=bevel] .ob,html[data-sk=bevel] .pc{background:var(--card)!important;border:0!important;border-radius:var(--r)!important;margin:0 0 10px!important;box-shadow:var(--sh)!important;background-image:none!important;padding:14px 16px!important}
+html[data-sk=bevel] .ob+.ob,html[data-sk=bevel] .pc+.pc{background-image:none!important}
+html[data-sk=bevel] .ob:active,html[data-sk=bevel] .pc:active{transform:scale(.98)}
+html[data-sk=bevel] #oli .ob{border-left:0!important}
+html[data-sk=bevel] .chip,html[data-sk=bevel] .cqs button{border:0!important;background:var(--fill)!important;color:var(--tx)!important;border-radius:999px!important;font-weight:600}
+html[data-sk=bevel] .chip.on,html[data-sk=bevel] .cqs button.on,html[data-sk=bevel] .cqs button[aria-selected=true]{background:var(--tx)!important;color:var(--bg)!important}
+html[data-sk=bevel] .pri{background:var(--tx)!important;color:var(--bg)!important;border-radius:16px!important;box-shadow:none!important;font-weight:650}
+html[data-sk=bevel] .b{border-radius:16px!important;background:var(--fill)!important;border:0!important;color:var(--tx)!important}
+html[data-sk=bevel] .srch input,html[data-sk=bevel] input[type=search]{background:var(--fill)!important;border:0!important;border-radius:14px!important}
+html[data-sk=bevel] #nav{background:color-mix(in srgb,var(--card) 92%,transparent)!important;border:0!important;box-shadow:0 10px 40px rgba(0,0,0,.18)!important;border-radius:28px!important}
+html.dark[data-sk=bevel] #nav{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 10px 40px rgba(0,0,0,.6)!important}
+html[data-sk=bevel] #nav button.on{color:var(--tx)!important;background:var(--fill)!important}
+html[data-sk=bevel] .tag{border-radius:999px!important;font-weight:650}
+html[data-sk=bevel] dialog{border-radius:28px 28px 0 0;background:var(--bg)!important}
+html[data-sk=bevel] .hb,html[data-sk=bevel] #pw,html[data-sk=bevel] #nw,html[data-sk=bevel] .tdy{background:var(--card)!important;border:0!important;box-shadow:var(--sh)!important}
+html[data-sk=bevel] .oring{filter:saturate(1.15)}
+</style>
 <script>
 /* al publicar una versión nueva, se recarga sola una vez */
 (()=>{if(!('serviceWorker' in navigator))return;const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;location.reload()});const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000)})();
