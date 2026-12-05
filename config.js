@@ -1,0 +1,1 @@
+window.FBCONF={apiKey:"AIzaSyC0ipYZn1fLmjWFzCYJ1JyIpjotnRH_55U",authDomain:"vicario-704e0.firebaseapp.com",projectId:"vicario-704e0",storageBucket:"vicario-704e0.firebasestorage.app",messagingSenderId:"981743330866",appId:"1:981743330866:web:53393e588a363890c2be2b"};
