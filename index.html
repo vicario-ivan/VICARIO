@@ -4983,6 +4983,9 @@ window.mjOpen=(p,save,onClose)=>{let d=document.getElementById('mjd');
  const st2=document.createElement('style');st2.textContent=`#sgr .cell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sgr .cell.drg{opacity:.35}#sgr .cell.dtg{outline:3px solid #0a84ff;outline-offset:1px;transform:scale(1.06)}.cghost{position:fixed;z-index:9999;pointer-events:none;transform:scale(1.12) rotate(-2deg);box-shadow:0 14px 34px rgba(0,0,0,.28);border-radius:12px;opacity:.95;transition:transform .15s}body.cdrag{-webkit-user-select:none;user-select:none}`;document.head.append(st2)})();
 </script>
 <script>
+/* al publicar una versión nueva, se recarga sola una vez */
+(()=>{if(!('serviceWorker' in navigator))return;const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;location.reload()});const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000)})();
+
 /* App propia: cuenta y pegar datos que te da Claude en el chat */
 (()=>{if(!window.VSA)return;const add=()=>{const c=document.getElementById('cst');const card=c&&c.closest('.card');if(!card||document.getElementById('vsac'))return;const d=document.createElement('div');d.className='card';d.id='vsac';
  d.innerHTML=`<h3>Datos desde Claude</h3><p style="margin:4px 0 10px"><small>Cuando en un chat de Claude te pase datos (albaranes, horas, obras), cópialos y pégalos aquí.</small></p><textarea id="vsat" rows="3" style="width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;border-radius:10px;padding:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx)" placeholder='{"ops":[...]}'></textarea><button class="pri w" id="vsab" style="margin-top:8px">Meter en la app</button>
