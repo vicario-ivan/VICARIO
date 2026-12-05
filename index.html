@@ -4982,6 +4982,7 @@ window.mjOpen=(p,save,onClose)=>{let d=document.getElementById('mjd');
  g.addEventListener('contextmenu',e=>{if(e.target.closest('.cell'))e.preventDefault()});
  const st2=document.createElement('style');st2.textContent=`#sgr .cell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#sgr .cell.drg{opacity:.35}#sgr .cell.dtg{outline:3px solid #0a84ff;outline-offset:1px;transform:scale(1.06)}.cghost{position:fixed;z-index:9999;pointer-events:none;transform:scale(1.12) rotate(-2deg);box-shadow:0 14px 34px rgba(0,0,0,.28);border-radius:12px;opacity:.95;transition:transform .15s}body.cdrag{-webkit-user-select:none;user-select:none}`;document.head.append(st2)})();
 </script>
+<style id="hsolid">html body header,html body header.cmp{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html body header::before{display:none!important}</style>
 <script>
 /* al publicar una versión nueva, se recarga sola una vez */
 (()=>{if(!('serviceWorker' in navigator))return;const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;location.reload()});const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000)})();
