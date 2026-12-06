@@ -14,11 +14,11 @@
   f.onsubmit=async ev=>{ev.preventDefault();er.style.color='';er.textContent='';b.disabled=true;try{mode==='in'?await F.signInWithEmailAndPassword(AU,f.e.value.trim(),f.p.value):await F.createUserWithEmailAndPassword(AU,f.e.value.trim(),f.p.value)}catch(x){er.textContent=ES[x.code]||x.code||'Error'}b.disabled=false};
   return d};
  let LON=false;new MutationObserver(()=>{if(!LON)return;document.querySelectorAll('dialog[open]').forEach(x=>{if(x.id!=='vlg')x.close()})}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['open']});
- const show=on=>{LON=on;const go=()=>{const d=ui();d.classList.toggle('on',on);try{if(on){document.querySelectorAll('dialog[open]').forEach(x=>{if(x!==d)x.close()});if(!d.open)d.showModal()}else if(d.open)d.close()}catch{}const sp=document.getElementById('splash');if(on&&sp)sp.remove()};document.body?go():addEventListener('DOMContentLoaded',go)};
+ const show=on=>{LON=on;if(on)LON0=true;const go=()=>{const d=ui();d.classList.toggle('on',on);try{if(on){document.querySelectorAll('dialog[open]').forEach(x=>{if(x!==d)x.close()});if(!d.open)d.showModal()}else if(d.open)d.close()}catch{}const sp=document.getElementById('splash');if(on&&sp)sp.remove()};document.body?go():addEventListener('DOMContentLoaded',go)};
  if(!C||!C.apiKey||!F){window.claude=undefined;return}
  const app=F.initializeApp(C),AU=F.getAuth(app);let DB=null;try{DB=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}catch{}
- let uid=null,res;const ready=new Promise(r=>res=r);window.vcSignOut=()=>F.signOut(AU).then(()=>{try{['sc-sync'].forEach(k=>localStorage.removeItem(k))}catch{}location.reload()});
- F.onAuthStateChanged(AU,u=>{if(u){const first=!uid;uid=u.uid;window.VUSER=u.email;show(false);res(u);if(first&&typeof cloudInit==='function'){try{if(!COL)setTimeout(cloudInit,50)}catch{}}}else{uid=null;show(true)}});
+ let uid=null,res,LON0=false;const ready=new Promise(r=>res=r);window.vcSignOut=()=>F.signOut(AU).then(()=>{try{['sc-sync'].forEach(k=>localStorage.removeItem(k))}catch{}location.reload()});
+ F.onAuthStateChanged(AU,u=>{if(u){const first=!uid;uid=u.uid;window.VUSER=u.email;show(false);res(u);if(first&&LON0&&localStorage.getItem('sc-taller')==='1')setTimeout(()=>{try{tallerOpen()}catch{}},600);if(first&&typeof cloudInit==='function'){try{if(!COL)setTimeout(cloudInit,50)}catch{}}}else{uid=null;show(true)}});
  const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'offline'}),ms))]);
  const mk=s=>({empty:s.empty,docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))});
  const wrap=()=>{const ref=F.collection(DB,'users',uid,'d');return{get:async()=>mk(await TO(F.getDocs(ref),12000)),
