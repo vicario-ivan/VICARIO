@@ -1765,7 +1765,7 @@ function sayReview(A,dudas){
   ${dudas?`<div class="card" style="border:1px solid #ff9500"><small>❓ ${esc(dudas)}</small></div>`:''}
   ${A.map((a,k)=>`<label class="sayr${a.on?'':' off'}"><input type="checkbox" data-sk="${k}"${a.on?' checked':''}${bad(a)?' disabled':''}><span class="f1">${lineOf(a)}</span></label>`).join('')}
   <div class="bt"><button type="button" class="b" data-back>Corregir</button><button class="pri">Guardar ${n}</button></div></form>`};
- dlg.onchange=ev=>{const c=ev.target.closest('[data-sk]');if(c){A[+c.dataset.sk].on=c.checked;draw()}};
+ dlg.onchange=ev=>{const c=ev.target.closest('button[data-sk]');if(c){A[+c.dataset.sk].on=c.checked;draw()}};
  dlg.onclick=ev=>{if(ev.target.closest('.cx'))return dlg.close();if(ev.target.closest('[data-back]'))return sayOpen()};
  dlg.onsubmit=ev=>{ev.preventDefault();const L=A.filter(a=>a.on);if(!L.length)return toast('No hay nada marcado');const res=sayApply(L);SAYTX='';dlg.onchange=null;dlg.close();render();toast('Guardado: '+res)};
  draw();if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -3018,7 +3018,7 @@ ${PLANO_ON?'<button type="button" class="b w" data-a="plano" style="margin-top:6
   if(p.pre&&['pm2','op','dias','hd','hh','ch','iva','val'].includes(n)){p[n]=v.replace(',','.');if(['op','dias','hd'].includes(n)&&+p.op&&+p.dias)p.hh=String(Math.round(+p.op*+p.dias*(+p.hd||8)*10)/10);spd();draw();render();return}
   p[n]=v;if(n==='ref'){spd();draw();render();return}if(n==='le')p.nu=String(cirNext(p));spd();if(n==='cam'||n==='le'||n==='nu'||n==='pl')draw();if(n==='f'||n==='fe')render()};
  dlg.onclick=async ev=>{if(ev.target.closest('.cx'))return pedBack(back);
-  const p=P0(),c=ev.target.closest('[data-k]'),tg=ev.target.closest('[data-t]'),a=ev.target.closest('[data-a]')?.dataset.a,dl=ev.target.closest('[data-del]'),sk=ev.target.closest('[data-sk]');
+  const p=P0(),c=ev.target.closest('[data-k]'),tg=ev.target.closest('[data-t]'),a=ev.target.closest('[data-a]')?.dataset.a,dl=ev.target.closest('[data-del]'),sk=ev.target.closest('button[data-sk]');
   if(c){const k=c.dataset.k,v=c.dataset.v;if(k==='st'){p.st=v;p.fo=v==='ok'?(p.fo||today):''}else p[k]=p[k]===v?'':v;if(k==='cir'){if(p.cir){if(!p.nu)p.nu=String(cirNext(p))}else{p.le='';p.nu=''}}spd();draw();render();return}
   if(tg){p[tg.dataset.t]=!p[tg.dataset.t];spd();draw();return}
   if(dl){const i=+dl.dataset.del,z=p.pz[i];if((z.sk||z.a||z.b)&&!await cf('¿Quitar la pieza '+(i+1)+'?'))return;p.pz.splice(i,1);spd();draw();return}
