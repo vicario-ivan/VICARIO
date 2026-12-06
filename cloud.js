@@ -18,7 +18,7 @@
  if(!C||!C.apiKey||!F){window.claude=undefined;return}
  const app=F.initializeApp(C),AU=F.getAuth(app);let DB=null;try{DB=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}catch{}
  let uid=null,res,LON0=false;const ready=new Promise(r=>res=r);window.vcSignOut=()=>F.signOut(AU).then(()=>{try{['sc-sync'].forEach(k=>localStorage.removeItem(k))}catch{}location.reload()});
- F.onAuthStateChanged(AU,u=>{if(u){const first=!uid;uid=u.uid;window.VUSER=u.email;show(false);res(u);if(first&&LON0&&localStorage.getItem('sc-taller')==='1')setTimeout(()=>{try{tallerOpen()}catch{}},600);if(first&&typeof cloudInit==='function'){try{if(!COL)setTimeout(cloudInit,50)}catch{}}}else{uid=null;show(true)}});
+ F.onAuthStateChanged(AU,u=>{if(u){const first=!uid;uid=u.uid;window.VUSER=u.email;show(false);res(u);if(first&&LON0&&localStorage.getItem('sc-taller')==='1')setTimeout(()=>{try{go('pd')}catch{}},600);if(first&&typeof cloudInit==='function'){try{if(!COL)setTimeout(cloudInit,50)}catch{}}}else{uid=null;show(true)}});
  const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'offline'}),ms))]);
  const mk=s=>({empty:s.empty,docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))});
  const wrap=()=>{const ref=F.collection(DB,'users',uid,'d');return{get:async()=>mk(await TO(F.getDocs(ref),12000)),
