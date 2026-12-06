@@ -5526,7 +5526,52 @@ window.fibPed=async p=>{const items=fibItems(p);if(!items.length)return toast('E
  if(r.bad.length){doc.addPage();head(r.bins.length-1);doc.setTextColor(200,30,30);doc.setFontSize(12);doc.text(T('No caben en la placa: '+r.bad.map(x=>String(x.t).split(' · ')[0]+' ('+x.w+'×'+x.h+')').join(', ')),10,30)}
  const bl=doc.output('blob');await out(`Placas ${p.n||''} ${pnm(p)}.pdf`.replace(/[\\/:*?"<>|]/g,''),bl,'application/pdf',{title:`${r.bins.length} placas ${r.SW}×${r.SH} · ${p.n||''}`})};
 </script>
+<style id="obcolor">
+/* ===== Obras: baldosas más pequeñas (3 por fila) ===== */
+html[data-sk=ios27] #oli.bvg,html[data-sk=bevel] #oli.bvg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html[data-sk=ios27] .bvt,html[data-sk=bevel] .bvt{min-height:112px;padding:10px 24px 10px 11px;border-radius:20px!important;gap:1px}
+html[data-sk=ios27] .bvh,html[data-sk=bevel] .bvh{font-size:10.5px;gap:4px}
+html[data-sk=ios27] .bvh i,html[data-sk=bevel] .bvh i{width:6px;height:6px}
+html[data-sk=ios27] .bvn,html[data-sk=bevel] .bvn{font-size:12.5px;line-height:1.15;margin-top:1px}
+html[data-sk=ios27] .bvv,html[data-sk=bevel] .bvv{font-size:22px;letter-spacing:-.6px}
+html[data-sk=ios27] .bvv small,html[data-sk=bevel] .bvv small{font-size:11px;margin-left:2px}
+html[data-sk=ios27] .bvs,html[data-sk=bevel] .bvs{font-size:11px;gap:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-sk=ios27] .bvs{padding:2px 7px 2px 2px}
+html[data-sk=ios27] .bvs svg,html[data-sk=bevel] .bvs svg{width:14px;height:14px}
+html[data-sk=ios27] .bvg2,html[data-sk=bevel] .bvg2{right:8px;top:10px;bottom:10px;width:12px;border-radius:8px}
+html[data-sk=ios27] .bvg2 i,html[data-sk=bevel] .bvg2 i{left:3px;right:3px;bottom:3px;max-height:calc(100% - 6px);border-radius:4px}
+html[data-sk=ios27] .bvg2 em,html[data-sk=bevel] .bvg2 em{left:0;width:12px;height:12px;border-width:2px}
+
+/* ===== Color eléctrico de cada obra en toda la app ===== */
+/* tarjetas de obra en listas (clientes, pedidos, albaranes, lista de obras…) */
+html[data-sk=ios27] .ob.obc{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;box-shadow:0 8px 22px hsl(var(--h) 95% 45% / .3),inset 0 1px 0 rgba(255,255,255,.4)!important;border:0!important}
+html[data-sk=ios27] .ob.obc *{color:#fff!important}
+html[data-sk=ios27] .ob.obc small,html[data-sk=ios27] .ob.obc i{color:rgba(255,255,255,.85)!important}
+html[data-sk=ios27] .ob.obc .dot{background:#fff!important;box-shadow:0 0 8px #fff!important}
+html[data-sk=ios27] .ob.obc .tag{background:rgba(255,255,255,.22)!important}
+html[data-sk=ios27] .ob.obc svg{color:rgba(255,255,255,.85)!important}
+html[data-sk=ios27] .ob.obc .om{border-top-color:rgba(255,255,255,.3)!important}
+/* cuadrante y semana del operario */
+html[data-sk=ios27] .cell.oc,html[data-sk=ios27] .fhwk em.oc{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+html[data-sk=ios27] .cell.oc *{color:#fff!important}
+/* leyenda y horas por obra */
+html[data-sk=ios27] .sli i.oc{background:linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;box-shadow:0 0 6px hsl(var(--h) 100% 55% / .6)}
+html[data-sk=ios27] #sob .it{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;border:0!important}
+html[data-sk=ios27] #sob .it *{color:#fff!important}
+html[data-sk=ios27] #sob .it small{color:rgba(255,255,255,.85)!important}
+/* pedidos a taller */
+html[data-sk=ios27] #tlr .tcd{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important}
+html[data-sk=ios27] #tlr .tcd *{color:#fff!important}
+html[data-sk=ios27] #tlr .tcd .ts{color:rgba(255,255,255,.85)!important}
+</style>
 <script>
+{/* copia el color de la obra (del punto) a toda la tarjeta */
+const paint=()=>{if(document.documentElement.dataset.sk!=='ios27'){document.querySelectorAll('.ob.obc').forEach(b=>b.classList.remove('obc'));return}
+ document.querySelectorAll('.ob > .dot[style*="--h"]').forEach(d=>{const b=d.parentElement,h=d.style.getPropertyValue('--h');if(h&&(b.style.getPropertyValue('--h')!==h||!b.classList.contains('obc'))){b.style.setProperty('--h',h);b.classList.add('obc')}})};
+let t=0;const q=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;try{paint()}catch(e){}})};
+new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['data-sk']});
+document.addEventListener('DOMContentLoaded',q);q();}
+</script><script>
 /* al publicar una versión nueva, se recarga sola una vez */
 (()=>{if(!('serviceWorker' in navigator))return;const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;location.reload()});const chk=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setTimeout(chk,3000)})();
 
