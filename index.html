@@ -3023,7 +3023,7 @@ if(ty==='Reducción Ø')return dlst+`<div class="r3">${DI('dd','Ø mayor')}${DI(
  ${z.ty==='Codo'?`<div class="r2"><label>Ángulo<select name="pz.${i}.an">${[90,60,45,30,15].map(g=>`<option value="${g}"${+(z.an||90)===g?' selected':''}>${g}°</option>`).join('')}</select></label><label>Gira en<select name="pz.${i}.gp"><option value="a"${z.gp!=='b'?' selected':''}>Lado A</option><option value="b"${z.gp==='b'?' selected':''}>Lado B</option></select></label></div><label>Forma<select name="pz.${i}.fr"><option value="gajos"${z.fr==='gajos'?' selected':''}>En ángulo (tramos rectos)</option><option value="radio"${z.fr!=='recto'&&z.fr!=='gajos'?' selected':''}>Con radio (redondo)</option><option value="recto"${z.fr==='recto'?' selected':''}>Interior en escuadra (exterior redondo)</option></select></label><small style="display:block;margin:10px 0 2px;font-weight:600">Salida (vacío = igual que la entrada)</small><div class="r2"><label>C (mm)<input name="pz.${i}.c" inputmode="numeric" value="${esc(z.c??'')}" placeholder="${esc(z.a||'')}"></label><label>D (mm)<input name="pz.${i}.d" inputmode="numeric" value="${esc(z.d??'')}" placeholder="${esc(z.b||'')}"></label></div>${(+z.c&&+z.c!==+z.a)||(+z.d&&+z.d!==+z.b)||z.yp==='des'||z.ya==='des'?sideSel(z,i,(k,l)=>`<label>${l}<input name="pz.${i}.${k}" inputmode="numeric" value="${esc(z[k]??'')}"></label>`):''}`:''}
  <div class="r3">${isLona(z)?I('q','Metros lineales','','decimal')+'<div></div>':isRd(z)?I('q',z.ty==='Tubo Ø'?'Nº de tubos ('+mtx(TL(z))+')':'Cantidad (ud)')+`<div class="pzm"><small>${z.ty==='Tubo Ø'?'Metro lineal':'Se pide por'}</small><b style="color:#007aff"${z.ty==='Tubo Ø'?` id="tubm${i}"`:''}>${z.ty==='Tubo Ø'?f2(rdML(z))+' ml':'unidades'}</b></div>`:I('q','Cantidad')+(au?`<div class="pzm"><small>m²</small><b style="color:#007aff">${f2(m)}${m!==mr?` <small style="font-weight:400">(real ${f2(mr)})</small>`:''}</b></div>`:I('m','m² por ud.','0','decimal'))}${I('nt','Nota','Ej. planta 2','text')}</div>
  ${!au&&m?`<small>Total pieza: <b>${f2(m)} m²</b></small>`:''}</div>`}).join('')}
- <button type="button" class="b w" data-a="addpz">+ Añadir pieza</button>
+ <div class="r2" style="gap:8px"><button type="button" class="b w" data-a="addpz" style="margin:0">+ Añadir pieza</button><button type="button" class="b w pri" data-a="dict" style="margin:0;background:#0a84ff;color:#fff;font-weight:700">🎤 Dictar piezas</button></div>
  <button type="button" class="b w" data-a="cirq" style="margin-top:6px">+ Pedido rápido circular</button>
 ${PLANO_ON?'<button type="button" class="b w" data-a="plano" style="margin-top:6px">📐 Leer piezas de un plano (foto o PDF)</button>':''}
  <button type="button" class="b w" data-a="ltpl" style="margin-top:6px">Cargar plantilla${(X.tpl||[]).length?' ('+X.tpl.length+')':''}</button>
@@ -3060,7 +3060,8 @@ ${PLANO_ON?'<button type="button" class="b w" data-a="plano" style="margin-top:6
   {const v3=ev.target.closest('[data-v3]');if(v3){const i=+v3.dataset.v3,z=p.pz[i];pz3Open(z,plOf(p)+(i+1)+' · '+(z.ty||''),[z.a&&z.b?z.a+'×'+z.b:'',z.c&&z.d&&(z.c!=z.a||z.d!=z.b)?'> '+z.c+'×'+z.d:'',z.dd?'Ø'+z.dd:'',z.l?'L '+z.l:''].filter(Boolean).join('  '));return}}
   if(sk){const i=+sk.dataset.sk;const r=await sketch(p.pz[i].sk||pzImg(p,p.pz[i]),`Pieza ${i+1} · ${p.pz[i].ty||''}`);if(r!==undefined){p.pz[i].sk=r;spd();draw()}return}
   {const pk=ev.target.closest('[data-pick]');if(pk){const i=+pk.dataset.pick,t=await pzPick(p.pz[i]?.ty);if(t&&t!==p.pz[i]?.ty){const se=dlg.querySelector(`select[name="pz.${i}.ty"]`);if(se){se.value=t;se.dispatchEvent(new Event('change',{bubbles:true}))}}return}}
-if(a==='addpz'){const lz=p.pz[p.pz.length-1];const tpk=await pzPick(lz?.ty);if(!tpk)return;const nz={id:uid(),ty:tpk,q:1};if(nz.ty==='Codo Ø')nz.an=90;if(nz.ty==='Recto')nz.l=pDefL(p);if(nz.ty==='Codo'){nz.r=pDefR(p);nz.an=90;nz.gp='a';if(isFib(p))nz.fr='gajos'};p.pz.push(nz);PZO.clear();PZO.add(nz.id);spd();draw();setTimeout(()=>{dlg.scrollTop=dlg.scrollHeight},30);return}
+if(a==='dict'){const R=await window.dictPz(p);if(R&&R.length){p.pz=p.pz||[];p.pz.push(...R);PZO.clear();spd();draw();toast(R.length+' pieza'+(R.length==1?'':'s')+' añadida'+(R.length==1?'':'s'));setTimeout(()=>{const s2=dlg.querySelector('.pdsum');s2&&s2.scrollIntoView({block:'start'})},40)}return}
+ if(a==='addpz'){const lz=p.pz[p.pz.length-1];const tpk=await pzPick(lz?.ty);if(!tpk)return;const nz={id:uid(),ty:tpk,q:1};if(nz.ty==='Codo Ø')nz.an=90;if(nz.ty==='Recto')nz.l=pDefL(p);if(nz.ty==='Codo'){nz.r=pDefR(p);nz.an=90;nz.gp='a';if(isFib(p))nz.fr='gajos'};p.pz.push(nz);PZO.clear();PZO.add(nz.id);spd();draw();setTimeout(()=>{dlg.scrollTop=dlg.scrollHeight},30);return}
   if(a==='cirq'){const R=await cirQuick();if(R&&R.length){p.pz.push(...R);spd();draw();toast(R.length+' pieza'+(R.length==1?'':'s')+' añadida'+(R.length==1?'':'s'));setTimeout(()=>{dlg.scrollTop=dlg.scrollHeight},30)}return}
   if(a==='mj')return mjOpen(p,spd,()=>draw());
   if(a==='kitp'){const b2=ev.target.closest('[data-a="kitp"]');return salida(p.o,'out',{kit:1,km2:+b2.dataset.m2,nt:'Material pedido '+p.n})}
@@ -4920,6 +4921,81 @@ window.arZip=async(name,usdz)=>zipStore([{name:name+'.usdz',data:new Uint8Array(
 window.mjUsdz=p=>{const M=mjBuild(p,null,false);if(!M)return null;return zipStore([{name:'tramo.usda',data:new TextEncoder().encode(usdaOf(M))}])};
 window.pz3Usdz=z=>{const M=model(z);if(!M)return null;return zipStore([{name:'pieza.usda',data:new TextEncoder().encode(usdaOf(M))}])};
 window.mjHas=p=>(p.mj||[]).some(e=>{const q=mjQ(p,e);return q&&(q.pz||[]).some(z=>z.id===e.z)});
+/* ---- Dictar piezas: texto o voz → piezas ---- */
+(()=>{
+const NUMW={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20};
+const nrm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,' diam ').replace(/[º°]/g,' grados ');
+const TYP=[[/\b(rect(angular)?\s*a\s*(circular|redondo))\b/,'Rect. a circular'],[/\bpico\s*(de\s*)?flauta\b/,'Pico de flauta Ø'],[/\bpuerta(s)?\s*(de\s*)?registro\b/,'Puerta de registro'],[/\bcaja(s)?\s*(de\s*)?rejilla\b|\bcajon(es)?\b/,'Caja de rejilla'],
+ [/\btransformacion(es)?\b/,'Transformación'],[/\breduccion(es)?\b/,'Reducción'],[/\bpantalon(es)?\b/,'Pantalón'],[/\bplenum(s)?\b/,'Plenum'],[/\bdesvio(s)?\b/,'Desvío'],[/\bcompuerta(s)?\b/,'Compuerta'],[/\bsilenciador(es)?\b/,'Silenciador'],
+ [/\binjerto(s)?\b/,'Injerto Ø'],[/\bmanguito(s)?\b/,'Manguito Ø'],[/\btubo(s)?\b|\bredondo(s)?\b/,'Tubo Ø'],[/\bcodo(s)?\b|\bcurva(s)?\b/,'Codo'],[/\btapa(s)?\b/,'Tapa'],[/\bcruz\b/,'Cruz'],[/\b(te|tes|t)\b/,'T'],[/\brecto(s)?\b|\btramo(s)?\b|\bconducto(s)?\b/,'Recto']];
+const RD={'Codo':'Codo Ø','Reducción':'Reducción Ø','Tapa':'Tapa Ø','T':'T Ø','Pantalón':'Pantalón Ø','Compuerta':'Compuerta Ø'};
+function parse1(raw,p){let t=' '+nrm(raw).replace(/(\d)\s*,\s*(\d)/g,'$1.$2')+' ';
+ let ty=null;for(const[re,n]of TYP)if(re.test(t)){ty=n;break}if(!ty)return null;
+ const round=/\bdiam(etro)?\b|\bredond|\bcircular\b|\bhelicoidal\b/.test(t)&&ty!=='Rect. a circular';if(round&&RD[ty])ty=RD[ty];
+ let q=1;const mq=t.match(/^\s*(\d+|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)\s+(?=[a-z])/);if(mq)q=+mq[1]||NUMW[mq[1]]||1;
+ const mq2=t.match(/\b(?:x|por|cantidad|son)\s*(\d+)\s*(?:uds?|unidades|piezas)\b|\b(\d+)\s*(?:uds?|unidades)\b/);if(mq2)q=+(mq2[1]||mq2[2]);
+ const z={ty,q};const take=re=>{const m=t.match(re);if(m){t=t.replace(m[0],' ');return m}return null};
+ let m;
+ if(m=take(/\b(?:a|de|en)?\s*(\d{2,3})\s*grados\b|\ba\s*(30|45|60|90)\b(?!\s*(?:x|por|\*))/))z.an=+(m[1]||m[2]);
+ if(m=take(/\bradio\s*(?:de\s*)?(\d+)|\br\s*(\d+)\b/))z.r=+(m[1]||m[2]);
+ if(m=take(/\bcuello\s*(?:de\s*)?(\d+)/))z.l2=+m[1];
+ if(m=take(/\b(?:alto|altura|h)\s*(?:de\s*)?(\d+)/))z.h=+m[1];
+ if(m=take(/\bdesvio\s*(?:de\s*)?(\d+)/))z.o=+m[1];
+ if(m=take(/\b(?:largo|longitud|l)\s*(?:de\s*)?(\d+(?:\.\d+)?)\s*(m|metros?|mts?)?\b/))z.l=m[2]?Math.round(+m[1]*1000):+m[1];
+ if(z.l==null&&(m=take(/\b(?:de\s*)?(\d+(?:\.\d+)?)\s*(?:m|metros?|mts?)\b/)))z.l=Math.round(+m[1]*1000);
+ const pr=[];let re=/(\d{2,4})\s*(?:x|\*|por)\s*(\d{2,4})/g;while(m=re.exec(t))pr.push([+m[1],+m[2]]);t=t.replace(re,' # ');
+ const isR=/ Ø$/.test(ty);
+ if(!isR){if(pr[0]){z.a=pr[0][0];z.b=pr[0][1]}if(pr[1]){z.c=pr[1][0];z.d=pr[1][1]}if(pr[2]){z.e=pr[2][0];z.f=pr[2][1]}}
+ t=t.replace(/^\s*(\d+|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte)\s+(?=[a-z])/,' ');
+ const ds=[...t.matchAll(/\b(\d{2,4})\b/g)].map(x=>+x[1]).filter(v=>v>=50);
+ if(isR||ty==='Rect. a circular'){const dd=[...t.matchAll(/\bdiam(?:etro)?\s*(?:de\s*)?(\d{2,4})/g)].map(x=>+x[1]);const all=dd.length?dd.concat(ds.filter(v=>!dd.includes(v))):ds;
+  if(all[0])z.dd=all[0];if(isR&&all[1]&&/Reducción|T Ø|Pantalón|Injerto/.test(ty)){if(/Injerto/.test(ty))z.dm=all[1];else z.d2=all[1]}
+  const rest=all.slice(isR&&/Reducción|T Ø|Pantalón|Injerto/.test(ty)?2:1);if(z.l==null&&rest[0]&&/Tubo|Reducción|Rect|T Ø|Pantalón|Injerto|Pico|Compuerta/.test(ty))z.l=rest[0]}
+ else if(z.l==null&&ds.length&&/Recto|Reducción|Desvío|Transformación|T|Cruz|Compuerta|Silenciador|Pantalón/.test(ty))z.l=ds[ds.length-1];
+ if(ty==='Plenum'&&z.h==null&&ds.length)z.h=ds[0];
+ const fb=p&&p.mat==='fibra';
+ if(ty==='Recto'&&!z.l)z.l=fb?1200:1500;if(ty==='Tubo Ø'&&!z.l)z.l=3000;
+ if(ty==='Codo'){z.an??=90;z.r??=fb?200:150;z.gp='a';if(fb)z.fr='gajos'}if(ty==='Codo Ø')z.an??=90;
+ if(ty==='Reducción'&&!z.l)z.l=300;if(ty==='Pantalón'&&z.l2!=null&&z.l==null){z.l=z.l2;delete z.l2}
+ if(/^(T|Pantalón|Cruz)$/.test(ty)&&z.c==null&&z.a){z.c=z.a;z.d=z.b}
+ if(ty==='Tubo Ø'&&z.l>3000){z.lt=String(z.l*z.q);z.q=Math.ceil(z.l*z.q/3000);z.l=3000}
+ const ok=isR||ty==='Rect. a circular'?!!z.dd:!!(z.a&&z.b);return{z,ok}}
+window.dictParse=(txt,p)=>{const parts=String(txt||'').split(/\n|;|\.\s|,\s*(?=\D)|\s+y\s+(?=(?:\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)?\s*[a-záéíóú])/i).map(x=>x.trim()).filter(Boolean);
+ const out=[];for(const s of parts){const r=parse1(s,p);out.push(r?{...r,src:s}:{src:s,z:null,ok:false})}return out};
+window.dictPz=p=>new Promise(res=>{let d=document.getElementById('dctd');if(!d){d=document.createElement('dialog');d.id='dctd';document.body.append(d)}
+ if(!document.getElementById('dctst')){const st=document.createElement('style');st.id='dctst';st.textContent=`#dctd{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:none;background:var(--bg)!important;color:var(--tx);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#dctd .dw{display:flex;flex-direction:column;height:100%}#dctd .dh{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px}#dctd .dh b{flex:1;text-align:center;font:700 17px -apple-system,system-ui}#dctd .dh button{border:0;background:none;color:#0a84ff;font:500 17px -apple-system,system-ui;min-width:70px;text-align:left}
+#dctd .db{flex:1;overflow:auto;padding:4px 16px 16px}#dctd .dt{position:relative}#dctd textarea{width:100%;box-sizing:border-box;min-height:132px;border:0;border-radius:16px;padding:14px 60px 14px 14px;font:500 17px/1.45 -apple-system,system-ui;background:var(--card);color:var(--tx);box-shadow:0 0 0 .5px var(--ln);resize:none}#dctd textarea:focus{outline:2px solid #0a84ff}
+#dctd .mic{position:absolute;right:10px;bottom:12px;width:44px;height:44px;border-radius:22px;border:0;background:#0a84ff;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #0a84ff55}#dctd .mic.on{background:#ff3b30;box-shadow:0 0 0 0 #ff3b3080;animation:dcp 1.2s infinite}@keyframes dcp{70%{box-shadow:0 0 0 14px #ff3b3000}}
+#dctd .dx{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}#dctd .dx button{border:0;border-radius:99px;padding:7px 11px;font:600 13px -apple-system,system-ui;background:color-mix(in srgb,#0a84ff 11%,transparent);color:#0a84ff}
+#dctd .dhint{font:500 13px -apple-system,system-ui;color:var(--mut);margin:8px 2px 14px;line-height:1.4}
+#dctd .dl h4{font:700 13px -apple-system,system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:6px 2px 8px}
+#dctd .dr{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px;margin-bottom:8px;box-shadow:0 0 0 .5px var(--ln)}#dctd .dr img{width:66px;height:44px;object-fit:contain;background:#fff;border-radius:9px}#dctd .dr div{flex:1;min-width:0;font:600 15px -apple-system,system-ui}#dctd .dr small{display:block;color:var(--mut);font-weight:500;font-size:13px}#dctd .dr span{font:700 15px -apple-system,system-ui;text-align:right}#dctd .dr span i{display:block;font-style:normal;color:#0a84ff;font-size:12.5px}
+#dctd .dr.bad{box-shadow:0 0 0 1.5px #ff9500}#dctd .dr.bad div{color:#c75c00}
+#dctd .df{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:.5px solid var(--ln)}#dctd .df button{width:100%;border:0;border-radius:14px;padding:15px;font:700 17px -apple-system,system-ui;background:#0a84ff;color:#fff}#dctd .df button:disabled{opacity:.35}`;document.head.append(st)}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ d.innerHTML=`<div class="dw"><div class="dh"><button type="button" data-x>Cancelar</button><b>🎤 Dictar piezas</b><span style="min-width:70px"></span></div><div class="db">
+ <div class="dt"><textarea placeholder="Dilo como lo dirías al taller:&#10;3 rectos 500x300, codo 500x300, reducción 500x300 a 400x300, tapa 400x300"></textarea>${SR?'<button type="button" class="mic" data-m aria-label="Hablar">🎤</button>':''}</div>
+ <div class="dx"><button type="button" data-ins="recto ">Recto</button><button type="button" data-ins="codo ">Codo</button><button type="button" data-ins="reducción ">Reducción</button><button type="button" data-ins="T ">T</button><button type="button" data-ins="tapa ">Tapa</button><button type="button" data-ins="tubo Ø">Tubo Ø</button><button type="button" data-ins="codo Ø">Codo Ø</button><button type="button" data-ins="x">×</button></div>
+ <div class="dhint">${SR?'Toca 🎤 y habla, o escribe.':'Usa el 🎤 del teclado para dictar, o escribe.'} Separa las piezas con coma o «y». Entiende cantidad, medidas («500 por 300»), largo («de 1200», «3 metros»), ángulo («a 45») y radio. Lo que no digas sale con tus medidas por defecto (${p&&p.mat==='fibra'?'fibra: recto 1200, radio 200, en ángulo':'chapa: recto 1500, radio 150'}).</div>
+ <div class="dl"></div></div><div class="df"><button type="button" data-ok disabled>Añadir piezas</button></div></div>`;
+ const ta=d.querySelector('textarea'),L=d.querySelector('.dl'),ok=d.querySelector('[data-ok]');let R=[];
+ const f2=v=>v.toFixed(2).replace('.',',');
+ const upd=()=>{R=dictParse(ta.value,p);const good=R.filter(r=>r.ok);const n=good.reduce((a,r)=>a+(+r.z.q||1),0);
+  L.innerHTML=R.length?`<h4>Entendido · ${n} pieza${n==1?'':'s'}</h4>`+R.map(r=>{if(!r.z)return `<div class="dr bad"><div>No lo entiendo<small>«${esc(r.src)}»</small></div></div>`;let th='';try{th=window.pz3Has&&pz3Has(r.z)?pz3Thumb(r.z,1):''}catch(e){}let m=0;try{m=typeof pzM2==='function'?pzM2(p,r.z):0}catch(e){}
+   return `<div class="dr${r.ok?'':' bad'}">${th?`<img src="${th}" alt="">`:''}<div>${esc(r.z.ty)}<small>${r.ok?esc(window.pzDsc?pzDsc(r.z):''):'Falta la medida · «'+esc(r.src)+'»'}</small></div><span>×${r.z.q||1}${m?`<i>${f2(m)} m²</i>`:''}</span></div>`}).join(''):'';
+  ok.disabled=!n;ok.textContent=n?`Añadir ${n} pieza${n==1?'':'s'}`:'Añadir piezas'};
+ let tm=0;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(upd,180)});
+ d.querySelector('.dx').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const v=b.dataset.ins,s0=ta.selectionStart??ta.value.length;let pre=ta.value.slice(0,s0);if(v!=='x'&&pre.trim()&&!/[,\n]\s*$/.test(pre))pre=pre.replace(/\s*$/,', ');ta.value=pre+v+ta.value.slice(s0);ta.focus();const c=pre.length+v.length;ta.setSelectionRange(c,c);upd()});
+ let rec=null;const mb=d.querySelector('[data-m]');
+ if(mb)mb.onclick=()=>{if(rec){rec.stop();return}try{rec=new SR();rec.lang='es-ES';rec.interimResults=true;rec.continuous=true;const base=ta.value.trim()?ta.value.replace(/\s*$/,', '):'';
+  rec.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+(e.results[i].isFinal?', ':' ');ta.value=base+s.replace(/,\s*$/,'');upd()};rec.onend=()=>{rec=null;mb.classList.remove('on')};rec.onerror=()=>{rec=null;mb.classList.remove('on')};rec.start();mb.classList.add('on')}catch(e){rec=null;typeof toast==='function'&&toast('Usa el micro del teclado')}};
+ let done=false;const fin=v=>{if(done)return;done=true;try{rec&&rec.stop()}catch(e){}d.close();res(v)};
+ d.querySelector('[data-x]').onclick=()=>fin([]);d.oncancel=e=>{e.preventDefault();fin([])};
+ ok.onclick=()=>{const uid2=()=>(typeof uid==='function'?uid():'z'+Math.random().toString(36).slice(2,10));fin(R.filter(r=>r.ok).map(r=>({id:uid2(),...r.z,q:+r.z.q||1})))};
+ d.showModal();setTimeout(()=>ta.focus(),300)});
+})();
+
 /* ---- Medidas de pieza y despiece desde el esquema ---- */
 const PZMF={'Recto':'a b l','Codo':'a b an r','Desvío':'a b l o','Reducción':'a b c d l','Transformación':'a b c d l','Pantalón':'a b l c d e f r','T':'a b l2 c d l e f','Codo recto':'a b an','Rect. a circular':'a b dd l','Cruz':'a b l c d l2','Caja de rejilla':'a b h dd','Compuerta':'a b l','Silenciador':'a b l','Puerta de registro':'a b','Tapa':'a b','Plenum':'a b h','Zapato':'a b l',
  'Tubo Ø':'dd l','Codo Ø':'dd an','Reducción Ø':'dd d2 l','Reducción exc. Ø':'dd d2 l','T Ø':'dd l d2 l2','Pantalón Ø':'dd d2 l','Injerto Ø':'dd dm l','Injerto 45° Ø':'dd dm l','Pico de flauta Ø':'dd l','Cuello corona Ø':'dd l','Cuello flexo fibra Ø':'dd l','Manguito Ø':'dd','Tapa Ø':'dd','Compuerta Ø':'dd l','Sombrerete Ø':'dd','Soporte completo Ø':'dd'};
