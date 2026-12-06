@@ -5091,6 +5091,7 @@ const css=`#tlr{position:fixed;z-index:25;border:0;padding:0;margin:0!important;
 #tlr .tcd .tn{font:800 20px/1.15 -apple-system,system-ui;letter-spacing:-.3px}#tlr .tcd .ts{color:var(--mut);font-size:14px;font-weight:600;margin-top:3px}
 #tlr .tcd .tr{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#tlr .tcd .tr span{padding:4px 10px;border-radius:99px;font:700 13px -apple-system,system-ui;background:var(--fill,rgba(127,127,127,.12))}#tlr .tcd .tr .u{background:#ff3b30;color:#fff}#tlr .tcd .tr .w{background:#ff9500;color:#fff}
 #tlr .tcd .tp{height:7px;border-radius:9px;background:var(--fill,rgba(127,127,127,.15));margin-top:12px;overflow:hidden}#tlr .tcd .tp i{display:block;height:100%;background:#34c759;border-radius:9px}
+#tlr .tca{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}#tlr .tca button{border:0;border-radius:99px;padding:8px 16px;font:700 14px -apple-system,system-ui}#tlr .tcs{background:color-mix(in srgb,#0a84ff 14%,transparent);color:#0a84ff}#tlr .tcr{background:color-mix(in srgb,#ff3b30 13%,transparent);color:#ff3b30}#tlr .tcd{cursor:pointer}
 #tlr .te{padding:40px 10px;text-align:center;color:var(--mut);font-weight:600}
 #tlr .td{position:absolute;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column}#tlr .td[hidden]{display:none}
 #tlr .tdh{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px}#tlr .tdh .f1{flex:1;min-width:0}#tlr .tdh b{display:block;font:800 22px/1.15 -apple-system,system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tlr .tdh small{color:var(--mut);font-weight:600;font-size:14px}
@@ -5110,7 +5111,7 @@ const fe2=f=>{if(!f)return null;const t=today2();if(f<t)return['u','Vencido '+f.
 const lst=()=>{const t=today2(),L=PD.filter(p=>!p.pre);const so=(a,b)=>(!!b.urg)-(!!a.urg)||(a.fe||'9999').localeCompare(b.fe||'9999')||(a.n||'').localeCompare(b.n||'');
  return{pend:L.filter(p=>!p.st||p.st==='pend').sort(so),fab:L.filter(p=>p.st==='fab').sort(so),ok:L.filter(p=>p.st==='ok'&&(p.fo||'')>=t).sort((a,b)=>(b.fot||0)-(a.fot||0))}};
 const card=p=>{const z=p.pz||[],n=z.length,h=z.filter(x=>x.hf).length,f=fe2(p.fe),ci=(typeof cirTxt==='function'?cirTxt(p):'')||'';
- return `<button type="button" class="tcd" data-tp="${p.id}" style="--h:${hue(p.o||p.ref||'x')}"><div class="tn">${esc2(pnm(p))}</div><div class="ts">${esc2(p.n||'')}${ci?' · '+esc2(ci):''}</div><div class="tr">${p.urg?'<span class="u">URGENTE</span>':''}${f?`<span class="${f[0]}">${f[1]}</span>`:''}<span>${n} pieza${n==1?'':'s'}</span><span>${f2(pedM2(p))} m²</span></div>${p.st==='fab'&&n?`<div class="tp"><i style="width:${Math.round(h/n*100)}%"></i></div>`:''}</button>`};
+ return `<div role="button" tabindex="0" class="tcd" data-tp="${p.id}" style="--h:${hue(p.o||p.ref||'x')}"><div class="tn">${esc2(pnm(p))}</div><div class="ts">${esc2(p.n||'')}${ci?' · '+esc2(ci):''}</div><div class="tr">${p.urg?'<span class="u">URGENTE</span>':''}${f?`<span class="${f[0]}">${f[1]}</span>`:''}<span>${n} pieza${n==1?'':'s'}</span><span>${f2(pedM2(p))} m²</span></div>${p.st==='fab'&&n?`<div class="tp"><i style="width:${Math.round(h/n*100)}%"></i></div>`:''}<div class="tca"><button type="button" class="tcs" data-tsend="${p.id}">Enviar</button><button type="button" class="tcr" data-trm="${p.id}">Eliminar</button></div></div>`};
 const COL={pend:['Por hacer','#ff9500'],fab:['Fabricando','#0a84ff'],ok:['Hechos hoy','#34c759']};
 function drawList(){const d=document.getElementById('tlr');if(!d)return;const G=lst();
  d.querySelector('.tsg').innerHTML=Object.entries(COL).map(([k,[n,c]])=>`<button type="button" class="${T.tab===k?'on':''}" data-tt="${k}" style="--c:${c}">${n}<b>${G[k].length}</b></button>`).join('');
@@ -5129,6 +5130,8 @@ window.tallerOpen=()=>{let d=document.getElementById('tlr');if(!d){d=document.cr
  T.on=true;T.sel=null;draw();
  d.onclick=async e=>{const t=e.target;
   const tt=t.closest('[data-tt]');if(tt){T.tab=tt.dataset.tt;drawList();return}
+  const ts=t.closest('[data-tsend]');if(ts){const q=PD.find(x=>x.id===ts.dataset.tsend);if(q)pedPdf(q);return}
+  const trm=t.closest('[data-trm]');if(trm){const q=PD.find(x=>x.id===trm.dataset.trm);if(!q)return;if(!(await cf('¿Borrar el pedido '+q.n+' ('+pnm(q)+')?','Borrar')))return;PD.splice(PD.indexOf(q),1);commit();toast('Pedido borrado');return}
   const tp=t.closest('[data-tp]');if(tp){T.sel=tp.dataset.tp;drawDet();return}
   if(t.closest('[data-tb]')){T.sel=null;d.querySelector('.td').hidden=true;drawList();return}
   if(t.closest('[data-tpin]')){const on=localStorage.getItem(LS)==='1';localStorage.setItem(LS,on?'0':'1');pin();toast(on?'Ya no se abre sola en Pedidos':'Esta tablet abrirá siempre en Pedidos');return}
