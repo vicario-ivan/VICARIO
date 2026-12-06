@@ -1,4 +1,4 @@
-const C='vicario-v15',A=['./','index.html','fb.js','cloud.js','config.js','manifest.webmanifest','icon-v5-192.png','icon-v5-512.png','touch-icon-v5.png','sello2.png'];
+const C='vicario-v16',A=['./','index.html','fb.js','cloud.js','config.js','manifest.webmanifest','icon-v5-192.png','icon-v5-512.png','touch-icon-v5.png','sello2.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>c.add(new Request(u,{cache:'reload'}))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 /* abre al instante desde la copia guardada y se actualiza por detrás para la próxima vez */
