@@ -899,7 +899,7 @@ const isoWeek=s=>{const d=D(s);d.setUTCDate(d.getUTCDate()+3-(d.getUTCDay()+6)%7
 const hue0=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 /* Cada obra tiene SIEMPRE el mismo color en toda la app (se guarda la primera vez) */
 const OCP=[210,0,130,40,280,180,330,95,20,250,160,60,300,115,230,350,190,75,265,145];let ocT=0;
-const obHue=o=>{if(typeof X==='undefined'||!X)return hue0(o);X.oc??={};if(X.oc[o]!=null)return X.oc[o];const used=Object.values(X.oc);let h=OCP.find(p=>!used.includes(p));if(h==null){let k=used.length;h=Math.round(k*137.508)%360}X.oc[o]=h;clearTimeout(ocT);ocT=setTimeout(()=>{try{sx()}catch{}},800);return h};
+const OSH={curso:212,remates:46,acabada:26,pend:276};const obHue=o=>{try{const k=ost(o);if(k&&OSH[k]!=null)return OSH[k]}catch{}if(typeof X==='undefined'||!X)return hue0(o);X.oc??={};if(X.oc[o]!=null)return X.oc[o];const used=Object.values(X.oc);let h=OCP.find(p=>!used.includes(p));if(h==null){let k=used.length;h=Math.round(k*137.508)%360}X.oc[o]=h;clearTimeout(ocT);ocT=setTimeout(()=>{try{sx()}catch{}},800);return h};
 const isOb=o=>{try{return typeof S!=='undefined'&&(S.obras.includes(o)||(X?.oc&&X.oc[o]!=null)||(X?.ob&&o in X.ob))}catch{return false}};
 const hue=s=>isOb(s)?obHue(s):hue0(s);
 const wkHues=w=>{const O={},W=S.sem[w]||{};for(const n in W)(W[n]||[]).forEach(d=>{if(d&&d.e==='Trabajo')(d.t||[]).forEach(t=>{if(t.o)O[t.o]=1})});const M={};for(const o in O)M[o]=obHue(o);return M};
@@ -1351,7 +1351,7 @@ function undoLast(){const t=UND.pop();if(!t)return;undoOff=true;
 $('#gsrch').insertAdjacentHTML('afterbegin',IC.srch);$('#undo').insertAdjacentHTML('afterbegin',IC.undo);$('#gsrch').onclick=gSearch;$('#undo').onclick=undoLast;$('#emp').onclick=empresa;
 
 /* ---------- OBRAS · CLIENTES · ALMACÉN ---------- */
-const OS={curso:['Iniciada','#34c759'],pend:['Pendiente','#8a9a95'],remates:['Queda poco','#ff9500'],acabada:['Terminada','#ff3b30']};
+const OS={curso:['Iniciada','#0a84ff'],pend:['Sin iniciar','#bf5af2'],remates:['Queda poco','#ffcc00'],acabada:['Terminada','#ff9500']};
 const CB={m2:['Por metros','#af52de'],adm:['Por administración','#ff9500']};
 const obWeeks=o=>{const R={};for(const w in S.sem)for(const n in S.sem[w]){if(X.enc.includes(n))continue;S.sem[w][n].forEach((d,i)=>{for(const t of d.t)if(t.o===o){const r=R[w]??={w,ops:new Set(),h:0,f:null};r.ops.add(n);r.h+=(+t.n||0)+(+t.tr||0)+(+t.x||0);const dt=add(w,i);if(!r.f||dt<r.f)r.f=dt}})}return Object.values(R).filter(r=>r.h>0).sort((a,b)=>a.w<b.w?1:-1)};
 const oi=o=>X.ob[o]||{},ost=o=>oi(o).st||'curso',arch=o=>ost(o)==='acabada'&&(!oi(o).fa||add(oi(o).fa,3)<=today);
@@ -4444,7 +4444,7 @@ const setSk=k=>{const R=document.documentElement;if(k==='apple')delete R.dataset
  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{if(!m.dataset.o)m.dataset.o=m.content;m.content=TC[k]||m.dataset.o})};
 const paintObras=()=>{if(document.documentElement.dataset.sk!=='color')return;document.querySelectorAll('#ob .ob[data-o]').forEach(b=>{const o=b.dataset.o;let h;try{h=hue(o)}catch{h=210}b.style.setProperty('--oh',h)})};
 const draw=()=>{const el=document.getElementById('skin');if(!el)return;const cur=M.sk||'ios27';
- el.innerHTML=`<h3 style="margin:0 0 2px">Apariencia</h3><small>Elige el estilo de la app. Puedes volver al de Apple cuando quieras. El modo claro u oscuro sigue funcionando en Apple y Color de obra.</small><div class="skg">${SK.map(([k,n,bg,cd,ac,tx,r,ff])=>`<button type="button" class="skb${cur===k?' on':''}" data-sk="${k}" aria-pressed="${cur===k}"><div class="skp" style="background:${bg}"><b style="font-family:${ff};color:${k==='color'?'#000':tx};font-size:15px;line-height:1">${n.split(' ')[0]}</b><i style="background:${cd};border-radius:${r};width:90%"></i><i style="background:${ac};border-radius:${r};width:55%"></i><i style="background:${cd};border-radius:${r};width:75%;${bg===cd?'outline:1px solid rgba(0,0,0,.08)':''}"></i></div><div class="skn">${n}${cur===k?CHK:''}</div></button>`).join('')}</div>${cur==='ios27'?`<div class="glr"><div style="display:flex;justify-content:space-between;font:600 14px -apple-system,system-ui;margin:14px 2px 6px"><span>Cristal</span><small style="color:var(--mut)">Más transparente ↔ más sólido</small></div><input type="range" id="glsl" min="0.35" max="0.97" step="0.01" value="${M.gl??.62}" style="width:100%;accent-color:var(--tx)"></div>`:''}<p style="text-align:center;color:var(--mut);font-size:12px;margin:14px 0 0">Versión 36 · 3D con cuadrícula</p>`};
+ el.innerHTML=`<h3 style="margin:0 0 2px">Apariencia</h3><small>Elige el estilo de la app. Puedes volver al de Apple cuando quieras. El modo claro u oscuro sigue funcionando en Apple y Color de obra.</small><div class="skg">${SK.map(([k,n,bg,cd,ac,tx,r,ff])=>`<button type="button" class="skb${cur===k?' on':''}" data-sk="${k}" aria-pressed="${cur===k}"><div class="skp" style="background:${bg}"><b style="font-family:${ff};color:${k==='color'?'#000':tx};font-size:15px;line-height:1">${n.split(' ')[0]}</b><i style="background:${cd};border-radius:${r};width:90%"></i><i style="background:${ac};border-radius:${r};width:55%"></i><i style="background:${cd};border-radius:${r};width:75%;${bg===cd?'outline:1px solid rgba(0,0,0,.08)':''}"></i></div><div class="skn">${n}${cur===k?CHK:''}</div></button>`).join('')}</div>${cur==='ios27'?`<div class="glr"><div style="display:flex;justify-content:space-between;font:600 14px -apple-system,system-ui;margin:14px 2px 6px"><span>Cristal</span><small style="color:var(--mut)">Más transparente ↔ más sólido</small></div><input type="range" id="glsl" min="0.35" max="0.97" step="0.01" value="${M.gl??.62}" style="width:100%;accent-color:var(--tx)"></div>`:''}<p style="text-align:center;color:var(--mut);font-size:12px;margin:14px 0 0">Versión 37 · colores por estado</p>`};
 document.addEventListener('input',e=>{if(e.target.id!=='glsl')return;const v=+e.target.value;M.gl=v;document.documentElement.style.setProperty('--glu',String(v));clearTimeout(window._glT);window._glT=setTimeout(()=>{try{sm()}catch{}},400)});
 document.addEventListener('click',e=>{const b=e.target.closest('#skin [data-sk]');if(!b)return;M.sk=b.dataset.sk;try{sm()}catch{}setSk(M.sk);draw();paintObras();toast('Tema: '+SK.find(x=>x[0]===M.sk)[1])});
 const _rk=render;render=function(){_rk.apply(this,arguments);try{paintObras();draw()}catch{}};
@@ -5330,7 +5330,7 @@ html[data-sk=ios27] .shd .gh,html[data-sk=ios27] .shd .pri{border-radius:999px!i
 html[data-sk=ios27] .shd .gh{background:var(--glb)!important;box-shadow:var(--gls)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 html[data-sk=ios27] input,html[data-sk=ios27] select,html[data-sk=ios27] textarea{border-radius:14px!important}
 /* obras: tonos eléctricos */
-html[data-sk=ios27] .bvt{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--oh) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--oh) 100% 54%),hsl(calc(var(--oh) + 28) 96% 40%))!important;color:#fff!important;box-shadow:0 12px 30px hsl(var(--oh) 95% 45% / .38),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12)!important;border-radius:28px!important}
+html[data-sk=ios27] .bvt{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--oh) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--oh) 100% 54%),hsl(calc(var(--oh) - 14) 96% 40%))!important;color:#fff!important;box-shadow:0 12px 30px hsl(var(--oh) 95% 45% / .38),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12)!important;border-radius:28px!important}
 html.dark[data-sk=ios27] .bvt{box-shadow:0 10px 34px hsl(var(--oh) 100% 50% / .32),inset 0 1px 0 rgba(255,255,255,.35)!important}
 html[data-sk=ios27] .bvt *{text-shadow:0 1px 2px rgba(0,0,0,.18)}
 html[data-sk=ios27] .bvh{color:rgba(255,255,255,.88)!important}
@@ -5341,7 +5341,7 @@ html[data-sk=ios27] .bvs svg circle{fill:var(--sc)!important;stroke:#fff;stroke-
 html[data-sk=ios27] .bvg2{background:rgba(0,0,0,.2)!important}
 html[data-sk=ios27] .bvg2 i{background:linear-gradient(180deg,#fff,rgba(255,255,255,.75))!important;opacity:1!important}
 html[data-sk=ios27] .bvg2 em{border-color:#fff!important;background:hsl(var(--oh) 100% 50%)!important;box-shadow:0 0 12px #fff!important}
-html[data-sk=ios27] .owhero{background:radial-gradient(130% 120% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 60%),linear-gradient(140deg,hsl(var(--h) 100% 52%),hsl(calc(var(--h) + 28) 95% 38%))!important;box-shadow:0 16px 38px hsl(var(--h) 95% 45% / .4),inset 0 1px 0 rgba(255,255,255,.4)!important;border-radius:30px!important}
+html[data-sk=ios27] .owhero{background:radial-gradient(130% 120% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 60%),linear-gradient(140deg,hsl(var(--h) 100% 52%),hsl(calc(var(--h) - 14) 95% 38%))!important;box-shadow:0 16px 38px hsl(var(--h) 95% 45% / .4),inset 0 1px 0 rgba(255,255,255,.4)!important;border-radius:30px!important}
 html[data-sk=ios27] .dot{background:hsl(var(--h) 100% 52%)!important;box-shadow:0 0 0 2px var(--card),0 0 10px hsl(var(--h) 100% 55% / .55)}
 html[data-sk=ios27] .hbar i{background:repeating-linear-gradient(90deg,var(--tx) 0 5px,transparent 5px 10px)!important}
 
@@ -5363,7 +5363,7 @@ html[data-sk=ios27] .av{background:hsl(var(--h) 100% 55%)!important;color:#fff!i
 html[data-sk=ios27] .oc{background:hsl(var(--h) 100% var(--cL))!important;box-shadow:inset 3px 0 0 hsl(var(--h) 100% 50%)}
 html[data-sk=ios27] .hoc{border-left-color:hsl(var(--h) 100% 52%)!important}
 html[data-sk=ios27] .owav,html[data-sk=ios27] .opb i,html[data-sk=ios27] .hoc .avs i{background:hsl(var(--h) 100% 52%)!important}
-html[data-sk=ios27] .bar i{background:linear-gradient(90deg,hsl(var(--h) 100% 55%),hsl(calc(var(--h) + 40) 100% 55%))!important;box-shadow:0 0 10px hsl(var(--h) 100% 55% / .5)}
+html[data-sk=ios27] .bar i{background:linear-gradient(90deg,hsl(var(--h) 100% 55%),hsl(calc(var(--h) + 12) 100% 55%))!important;box-shadow:0 0 10px hsl(var(--h) 100% 55% / .5)}
 html[data-sk=ios27] #tlr .tcd::before{background:hsl(var(--h) 100% 52%)!important;box-shadow:0 0 10px hsl(var(--h) 100% 52%)}
 html[data-sk=ios27] input:focus,html[data-sk=ios27] select:focus,html[data-sk=ios27] textarea:focus{outline:2px solid #2f6bff!important;box-shadow:0 0 0 5px rgba(47,107,255,.18)!important}
 html[data-sk=ios27] .hb{box-shadow:0 0 14px color-mix(in srgb,var(--bc) 45%,transparent)}
@@ -5376,14 +5376,14 @@ html.dark[data-sk=ios27] body{background:radial-gradient(120% 60% at 50% -10%,rg
 @media (prefers-reduced-motion:reduce){html[data-sk=ios27] .pri,html[data-sk=ios27] .chip.on{animation:none!important}}
 
 /* ===== Albaranes eléctricos ===== */
-html[data-sk=ios27] .abr{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;box-shadow:0 10px 26px hsl(var(--h) 95% 45% / .32),inset 0 1px 0 rgba(255,255,255,.4)!important;border-radius:24px!important}
+html[data-sk=ios27] .abr{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;color:#fff!important;box-shadow:0 10px 26px hsl(var(--h) 95% 45% / .32),inset 0 1px 0 rgba(255,255,255,.4)!important;border-radius:24px!important}
 html[data-sk=ios27] .abr *{color:#fff}html[data-sk=ios27] .abr .abm>small{color:rgba(255,255,255,.85)!important}html[data-sk=ios27] .abr .abm>b{text-shadow:0 1px 2px rgba(0,0,0,.18)}
 html[data-sk=ios27] .abr .oring .tk{stroke:rgba(255,255,255,.28)!important}html[data-sk=ios27] .abr .oring .pv{stroke:#fff!important;filter:drop-shadow(0 0 4px #fff)}html[data-sk=ios27] .abr .oring em{color:#fff!important}
 html[data-sk=ios27] .abr em{background:rgba(255,255,255,.2)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 html[data-sk=ios27] .abr em.p::before,html[data-sk=ios27] .abr em.e::before,html[data-sk=ios27] .abr em.z::before,html[data-sk=ios27] .abr em.m::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 html[data-sk=ios27] .abr em.p::before{background:#ffe600;box-shadow:0 0 6px #ffe600}html[data-sk=ios27] .abr em.e::before,html[data-sk=ios27] .abr em.z::before{background:#5dff8a;box-shadow:0 0 6px #5dff8a}html[data-sk=ios27] .abr em.m::before{background:#fff;box-shadow:0 0 6px #fff}
 html[data-sk=ios27] .abr>svg{color:rgba(255,255,255,.85)!important}
-html[data-sk=ios27] .abhero{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;box-shadow:0 12px 30px hsl(var(--h) 95% 45% / .35),inset 0 1px 0 rgba(255,255,255,.4)!important}
+html[data-sk=ios27] .abhero{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;color:#fff!important;box-shadow:0 12px 30px hsl(var(--h) 95% 45% / .35),inset 0 1px 0 rgba(255,255,255,.4)!important}
 html[data-sk=ios27] .abhero *{color:#fff!important}html[data-sk=ios27] .abhero small{color:rgba(255,255,255,.88)!important}
 html[data-sk=ios27] .abmi.p{background:linear-gradient(90deg,rgba(0,198,255,.18),rgba(47,107,255,.10))!important;box-shadow:inset 3px 0 0 #00c6ff,0 0 0 .5px rgba(0,198,255,.25)}
 html[data-sk=ios27] .abmi.e{background:linear-gradient(90deg,rgba(0,230,118,.18),rgba(0,200,150,.08))!important;box-shadow:inset 3px 0 0 #00e676,0 0 0 .5px rgba(0,230,118,.25)}
@@ -5397,12 +5397,13 @@ html.dark[data-sk=ios27] .abmi.e{box-shadow:inset 3px 0 0 #00e676,0 0 14px rgba(
 .grid thead th.tdy small{color:#fff!important;opacity:.9}
 .grid td.tdy .cell{outline:2px solid rgba(47,107,255,.55);outline-offset:1px}
 .grid td.tdy .cell.em{background:color-mix(in srgb,#2f6bff 8%,var(--card))!important;border-color:rgba(47,107,255,.45)!important}
-.ohb{display:block;height:4px;border-radius:3px;background:color-mix(in srgb,var(--tx) 10%,transparent);margin-top:4px;overflow:hidden;max-width:96px}.ohb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,hsl(var(--h) 100% 55%),hsl(calc(var(--h) + 40) 100% 55%));box-shadow:0 0 6px hsl(var(--h) 100% 55% / .6)}
+.ohb{display:block;height:4px;border-radius:3px;background:color-mix(in srgb,var(--tx) 10%,transparent);margin-top:4px;overflow:hidden;max-width:96px}.ohb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,hsl(var(--h) 100% 55%),hsl(calc(var(--h) + 12) 100% 55%));box-shadow:0 0 6px hsl(var(--h) 100% 55% / .6)}
 #tlr .tth{display:flex;gap:6px;align-items:center;margin:10px 0 2px}#tlr .tth img{width:52px;height:36px;object-fit:contain;border-radius:9px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.15)}#tlr .tth b{font-size:13px;font-weight:700;padding:0 6px}
 #tlr .tp2{position:relative;height:18px;border-radius:9px;background:rgba(0,0,0,.18);margin:10px 0 2px;overflow:hidden}#tlr .tp2 i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,.7));box-shadow:0 0 10px rgba(255,255,255,.7)}#tlr .tp2 small{position:relative;display:block;text-align:center;font:700 11.5px/18px -apple-system,system-ui;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}#tlr .tp2{background:rgba(0,0,0,.28)!important}#tlr .tp2 i{background:linear-gradient(90deg,#5dff8a,#00e5ff)!important;box-shadow:0 0 10px rgba(93,255,138,.7)!important}
 html[data-sk=ios27] .bvs{font-size:12px!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v3d canvas{background:radial-gradient(120% 80% at 50% 30%,color-mix(in srgb,#2f6bff 7%,var(--bg)),var(--bg) 70%)!important}#v3d .vh{grid-template-columns:auto 1fr auto!important;gap:8px}#v3d .vh button{min-width:64px!important;padding:6px 0!important;outline:none!important;background:none!important;box-shadow:none!important;border-radius:0!important}#v3d .vh>div{text-align:center;min-width:0}
 html.dark #v3d canvas,html[data-theme=dark] #v3d canvas{background:radial-gradient(120% 80% at 50% 30%,#141838,#000 70%)!important}
+html[data-sk=ios27] .bvt *,html[data-sk=ios27] .abr *,html[data-sk=ios27] .ob.obc *,html[data-sk=ios27] #tlr .tcd *{text-shadow:0 1px 3px rgba(0,0,0,.28)}
 </style>
 <script>
 /* ===== PEDIDOS · pantalla del taller ===== */
@@ -5575,7 +5576,7 @@ html[data-sk=ios27] .bvg2 em,html[data-sk=bevel] .bvg2 em{left:0;width:12px;heig
 
 /* ===== Color eléctrico de cada obra en toda la app ===== */
 /* tarjetas de obra en listas (clientes, pedidos, albaranes, lista de obras…) */
-html[data-sk=ios27] .ob.obc{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;box-shadow:0 8px 22px hsl(var(--h) 95% 45% / .3),inset 0 1px 0 rgba(255,255,255,.4)!important;border:0!important}
+html[data-sk=ios27] .ob.obc{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;color:#fff!important;box-shadow:0 8px 22px hsl(var(--h) 95% 45% / .3),inset 0 1px 0 rgba(255,255,255,.4)!important;border:0!important}
 html[data-sk=ios27] .ob.obc *{color:#fff!important}
 html[data-sk=ios27] .ob.obc small,html[data-sk=ios27] .ob.obc i{color:rgba(255,255,255,.85)!important}
 html[data-sk=ios27] .ob.obc .dot{background:#fff!important;box-shadow:0 0 8px #fff!important}
@@ -5583,15 +5584,15 @@ html[data-sk=ios27] .ob.obc .tag{background:rgba(255,255,255,.22)!important}
 html[data-sk=ios27] .ob.obc svg{color:rgba(255,255,255,.85)!important}
 html[data-sk=ios27] .ob.obc .om{border-top-color:rgba(255,255,255,.3)!important}
 /* cuadrante y semana del operario */
-html[data-sk=ios27] .cell.oc,html[data-sk=ios27] .fhwk em.oc{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+html[data-sk=ios27] .cell.oc,html[data-sk=ios27] .fhwk em.oc{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.18)}
 html[data-sk=ios27] .cell.oc *{color:#fff!important}
 /* leyenda y horas por obra */
-html[data-sk=ios27] .sli i.oc{background:linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;box-shadow:0 0 6px hsl(var(--h) 100% 55% / .6)}
-html[data-sk=ios27] #sob .it{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important;border:0!important}
+html[data-sk=ios27] .sli i.oc{background:linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;box-shadow:0 0 6px hsl(var(--h) 100% 55% / .6)}
+html[data-sk=ios27] #sob .it{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;color:#fff!important;border:0!important}
 html[data-sk=ios27] #sob .it *{color:#fff!important}
 html[data-sk=ios27] #sob .it small{color:rgba(255,255,255,.85)!important}
 /* pedidos a taller */
-html[data-sk=ios27] #tlr .tcd{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 40) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) + 28) 96% 40%))!important;color:#fff!important}
+html[data-sk=ios27] #tlr .tcd{background:radial-gradient(120% 90% at 100% 0%,hsl(calc(var(--h) + 12) 100% 64% / .95),transparent 58%),linear-gradient(150deg,hsl(var(--h) 100% 54%),hsl(calc(var(--h) - 14) 96% 40%))!important;color:#fff!important}
 html[data-sk=ios27] #tlr .tcd *{color:#fff!important}
 html[data-sk=ios27] #tlr .tcd .ts{color:rgba(255,255,255,.85)!important}
 </style>
