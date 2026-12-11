@@ -4546,6 +4546,13 @@ html.light[data-sk=tesla] .tcd,html.light[data-sk=tesla] .pdob,html.light[data-s
 html.light[data-sk=tesla] .ntfb b,html.light[data-sk=tesla] .ntfb small{color:#171a20!important}
 html.light[data-sk=tesla] #qkfab{background:#171a20!important;color:#fff!important;box-shadow:0 6px 20px rgba(0,0,0,.2)!important}
 html.light[data-sk=tesla] #qkfab svg{color:#fff!important;stroke:#fff!important}
+#pedb{display:none!important}
+html.light[data-sk=tesla] #se .cell.oc,html.light[data-sk=tesla] #eq .cell.oc{background:hsl(var(--h) 46% 91%)!important;background-image:none!important;color:hsl(var(--h) 48% 26%)!important;border:0!important;box-shadow:inset 0 3px 0 hsl(var(--h) 52% 52%)!important}
+html.light[data-sk=tesla] #se .cell.oc *,html.light[data-sk=tesla] #eq .cell.oc *{color:hsl(var(--h) 48% 26%)!important;text-shadow:none!important}
+html.light[data-sk=tesla] #se .cell.oc .ck,html.light[data-sk=tesla] #eq .cell.oc .ck{border:0!important;background:none!important;box-shadow:none!important;outline:0!important;font-weight:700!important;letter-spacing:.02em}
+html.light[data-sk=tesla] #se .cell.oc .ck::before,html.light[data-sk=tesla] #se .cell.oc .ck::after,html.light[data-sk=tesla] #eq .cell.oc .ck::before,html.light[data-sk=tesla] #eq .cell.oc .ck::after{display:none!important}
+html.light[data-sk=tesla] #oli .ob{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--sc,#3e6ae1) 70%,#888)!important}
+
 
 
 </style>
@@ -5792,7 +5799,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=75;
+window.APPV=76;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
