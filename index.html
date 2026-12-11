@@ -2110,7 +2110,7 @@ const avUrg=()=>alerts().filter(a=>a.c==='#ff3b30'||a.c==='#ff9500');
 const ntfOk=()=>NTF.on&&'Notification'in window&&Notification.permission==='granted';
 async function avShow(t,o){o={icon:'icon-v5-192.png',badge:'icon-v5-192.png',lang:'es',...o,data:{av:1}};try{const rg=await navigator.serviceWorker?.getRegistration?.();if(rg){await rg.showNotification(t,o);return}}catch{}try{new Notification(t,o)}catch{}}
 async function avPush(){const U=avUrg();
- try{if(navigator.setAppBadge){if(U.length)await navigator.setAppBadge(U.length);else await navigator.clearAppBadge()}}catch{}
+ try{if(navigator.clearAppBadge)await navigator.clearAppBadge()}catch{}
  try{const c=await caches.open('vicario-av');await c.put('av.json',new Response(JSON.stringify({d:today,n:U.length,t:U.slice(0,5).map(a=>a.t)}),{headers:{'content-type':'application/json'}}))}catch{}
  if(!ntfOk())return;let seen={};try{seen=JSON.parse(localStorage.getItem('vc-ntfs')||'{}')}catch{}
  const fr=U.filter(a=>seen[a.t]!==today);const ns={};for(const a of U)ns[a.t]=today;try{localStorage.setItem('vc-ntfs',JSON.stringify(ns))}catch{}
@@ -5792,7 +5792,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=74;
+window.APPV=75;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
