@@ -4308,15 +4308,22 @@ function abiMvEdit(o,per,tab,id,from,to){const v=X.mv.find(x=>x.id===id);if(!v)r
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 function abiMvAdd(o,per,tab,from,to){const back=abBack(o,per,tab);
  dlg.innerHTML=`<form class="in">${shd('Añadir material',esc(short(o)),null)}<div class="card">
- <label style="margin-top:0">Material<input name="mn" list="abml" placeholder="Busca o escribe" autocomplete="off" maxlength="80"></label><datalist id="abml">${X.mat.map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist>
+ <label style="margin-top:0">Material<input name="mn" placeholder="Escribe: tuerca m4, cinta 75, fibra 3…" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80"></label><div class="absg" hidden></div><div class="absel" hidden></div>
  <div class="r2"><label>Cantidad<input name="q" type="number" inputmode="decimal" step="any"></label><label>Unidad<input name="u" maxlength="12" placeholder="ud."></label></div>
  <label>m² (si es fibra o chapa)<input name="m2" type="number" inputmode="decimal" step="any"></label>
  <div class="r2"><label>Fecha<input name="f" type="date" value="${abDay(from,to)}"></label><label>Nota<input name="nt" maxlength="80" placeholder="Opcional"></label></div>
  <small style="display:block;margin-top:8px">Si el material está en el almacén, se descuenta del stock.</small></div>
  <div class="bt"><button type="button" class="b" data-a="bk">Cancelar</button><button class="pri">Añadir</button></div></form>`;
- let m2t=false;const fm=()=>{const f=dlg.querySelector('form'),k=norm(f.mn.value.trim());return X.mat.find(x=>norm(x.n)===k)};
- dlg.onchange=null;dlg.oninput=e=>{const f=dlg.querySelector('form'),m=fm();if(e.target.name==='m2')m2t=true;if(e.target.name==='mn'&&m&&!f.u.value)f.u.value=mUnit(m.id)||'';if((e.target.name==='q'||e.target.name==='mn')&&m&&m.m2&&!m2t){const q=parseFloat(f.q.value)||0;f.m2.value=q?Math.round(q*m.m2*100)/100:''}};
- dlg.onclick=e=>{if(e.target.closest('.cx')||e.target.closest('[data-a=bk]'))return back()};
+ let m2t=false,pick=null;const fm=()=>{if(pick)return pick;const f=dlg.querySelector('form'),k=norm(f.mn.value.trim());return X.mat.find(x=>norm(x.n)===k)};
+ const sgEl=()=>dlg.querySelector('.absg'),selEl=()=>dlg.querySelector('.absel');
+ const showSel=()=>{const el=selEl();if(!pick){el.hidden=true;return}el.hidden=false;el.innerHTML=`✓ Del almacén · stock ${fmt(+pick.st||0)} ${esc(pick.u||'')} <button type="button" data-a="unpick">Quitar</button>`};
+ const sug=()=>{const f=dlg.querySelector('form'),t=norm(f.mn.value.trim()),el=sgEl();if(pick||t.length<2){el.hidden=true;return}const w=t.split(/\s+/).filter(Boolean).map(x=>x.replace(/^m-?(\d)/,'m$1'));
+  const sc=x=>{const n=norm((x.n||'')+' '+(x.g||'')+' '+(x.ref||'')).replace(/m-(\d)/g,'m$1');if(!w.every(k=>n.includes(k)))return -1;return (n.startsWith(w[0])?2:0)+(+x.st>0?1:0)};
+  const L=X.mat.map(x=>[x,sc(x)]).filter(z=>z[1]>=0).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  if(!L.length){el.hidden=false;el.innerHTML='<small>No está en el almacén: se apunta tal cual, sin descontar.</small>';return}
+  el.hidden=false;el.innerHTML=L.map(([x])=>`<button type="button" data-pk="${esc(x.id)}"><b>${esc(x.n)}</b><small>${esc(x.g||'')} · stock ${fmt(+x.st||0)} ${esc(x.u||'')}</small></button>`).join('')};
+ dlg.onchange=null;dlg.oninput=e=>{const f=dlg.querySelector('form');if(e.target.name==='mn'){pick=null;showSel();sug()}const m=fm();if(e.target.name==='m2')m2t=true;if(e.target.name==='mn'&&m&&!f.u.value)f.u.value=mUnit(m.id)||'';if((e.target.name==='q'||e.target.name==='mn')&&m&&m.m2&&!m2t){const q=parseFloat(f.q.value)||0;f.m2.value=q?Math.round(q*m.m2*100)/100:''}};
+ dlg.onclick=e=>{if(e.target.closest('.cx')||e.target.closest('[data-a=bk]'))return back();const pk=e.target.closest('[data-pk]');if(pk){const f=dlg.querySelector('form');pick=X.mat.find(x=>x.id===pk.dataset.pk);if(pick){f.mn.value=pick.n;if(!f.u.value)f.u.value=mUnit(pick.id)||pick.u||'';sgEl().hidden=true;showSel();f.q.focus()}return}if(e.target.closest('[data-a=unpick]')){pick=null;showSel();sug();return}};
  dlg.onsubmit=e=>{e.preventDefault();const f=dlg.querySelector('form'),n=f.mn.value.trim();if(!n)return toast('Escribe el material');const qs=f.q.value.trim(),q=qs===''?null:parseFloat(qs.replace(',','.')),m=fm();
   const v={id:uid(),f:f.f.value||abDay(from,to),o,t:'out',env:false,nt:f.nt.value.trim()||'Añadido en el albarán',q};
   if(m){v.m=m.id;if(q!=null)m.st=Math.round(((+m.st||0)-q)*1000)/1000}else{v.mn=n;v.u=f.u.value.trim()}
@@ -4325,6 +4332,12 @@ function abiMvAdd(o,per,tab,from,to){const back=abBack(o,per,tab);
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0;setTimeout(()=>{try{dlg.querySelector('[name=mn]').focus()}catch{}},250)}
 </script>
 <style>
+#dlg .absg{display:flex;flex-direction:column;gap:4px;margin:6px 0 4px;max-height:300px;overflow:auto}
+#dlg .absg button{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
+#dlg .absg button b{display:block;font-size:14.5px;font-weight:600;line-height:1.25}#dlg .absg button small{color:var(--mut);font-size:12.5px}
+#dlg .absg button:active{background:color-mix(in srgb,var(--pri) 12%,var(--card))}
+#dlg .absel{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#34c759 14%,transparent);color:#1d7a35;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px}
+#dlg .absel button{margin-left:auto;border:0;background:none;color:#ff3b30;font:600 13px -apple-system,system-ui}
 #dlg .abtr{cursor:pointer}#dlg .abtr:active td{background:color-mix(in srgb,var(--pri) 10%,transparent)}
 #dlg .abtr td:first-child{color:var(--pri);font-weight:600}
 .abaj{display:inline-block;font-size:10.5px;font-weight:700;color:#ff9500;background:color-mix(in srgb,#ff9500 14%,transparent);border-radius:6px;padding:1px 5px;vertical-align:middle}
@@ -5805,7 +5818,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=78;
+window.APPV=79;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
