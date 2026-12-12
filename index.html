@@ -1593,26 +1593,31 @@ let LZD=null;const isTyp=a=>a&&dlg.contains(a)&&(a.tagName==='TEXTAREA'||(a.tagN
 function lazyDraw(fn){const z={fn,el:dlg.firstElementChild};LZD=z;setTimeout(()=>{if(LZD!==z)return;if(isTyp(document.activeElement))return;LZD=null;if(dlg.firstElementChild===z.el)fn()},0)}
 dlg.addEventListener('focusout',()=>setTimeout(()=>{if(!LZD||isTyp(document.activeElement))return;const z=LZD;LZD=null;if(dlg.firstElementChild!==z.el)return;const y=dlg.scrollTop;z.fn();dlg.scrollTop=y},80));
 dlg.addEventListener('close',()=>{LZD=null});
+function matSug(q,lim=7){const t=norm(String(q||'').trim());if(t.length<2)return[];const w=t.split(/\s+/).filter(Boolean).map(x=>x.replace(/^m-?(\d)/,'m$1'));
+ const sc=x=>{const n=norm((x.n||'')+' '+(x.g||'')+' '+(x.ref||'')).replace(/m-(\d)/g,'m$1');if(!w.every(k=>n.includes(k)))return -1;return (n.startsWith(w[0])?2:0)+(+x.st>0?1:0)};
+ return X.mat.map(x=>[x,sc(x)]).filter(z=>z[1]>=0).sort((a,b)=>b[1]-a[1]).slice(0,lim).map(z=>z[0])}
+const sugHTML=L=>L.length?L.map(x=>`<button type="button" data-pk="${esc(x.id)}"><b>${esc(x.n)}</b><small>${esc(x.g||'')}${x.g?' · ':''}stock ${fmt(+x.st||0)} ${esc(x.u||'')}</small></button>`).join(''):'<small>No está en el almacén. Prueba con otra palabra.</small>';
 function salida(o0,tipo='out',opt){
  if(!X.mat.length){toast('Primero añade artículos en Almacén');return}
- const s={o:o0||'',f:today,nt:'',L:[{m:X.mat[0].id,q:1,u:'u'}]},back=!!o0;if(opt?.kit&&tipo==='out'){s.kit=1;s.km2=opt.km2||20;s.L=kitLines(s.km2);if(opt.nt)s.nt=opt.nt}
- const collect=()=>{const f=dlg.querySelector('form');if(f.elements.o)s.o=f.elements.o.value.trim();s.f=f.elements.f.value||today;s.nt=f.elements.nt.value.trim();s.L=[...f.querySelectorAll('.ln')].map(r=>({m:r.querySelector('[name=m]').value,q:+r.querySelector('[name=q]').value||0,u:r.querySelector('[name=u]')?.value||'u'}))};
+ const s={o:o0||'',f:today,nt:'',L:[{m:'',q:1,u:'u'}]},back=!!o0;if(opt?.kit&&tipo==='out'){s.kit=1;s.km2=opt.km2||20;s.L=kitLines(s.km2);if(opt.nt)s.nt=opt.nt}
+ const collect=()=>{const f=dlg.querySelector('form');if(f.elements.o)s.o=f.elements.o.value.trim();s.f=f.elements.f.value||today;s.nt=f.elements.nt.value.trim();s.L=[...f.querySelectorAll('.ln')].map(r=>({m:r.querySelector('[name=m]').value,t:r.querySelector('.mq')?.value.trim()||'',q:+r.querySelector('[name=q]').value||0,u:r.querySelector('[name=u]')?.value||'u'}))};
  const draw=()=>{dlg.innerHTML=`<form class="in">${shd(tipo==='out'?'Salida de material':'Entrada de material',tipo==='out'?'Se descuenta del stock':'Se suma al stock')}
  ${tipo==='out'?`<label style="margin-top:0">Obra<input name="o" required maxlength="150" autocomplete="off" autocorrect="off" value="${esc(s.o)}" placeholder="Escribe o elige una obra"></label><div class="sug"></div>`:''}
  <label>Fecha<input name="f" type="date" value="${s.f}"></label>
  ${tipo==='out'?`${s.kit?`<label>m² del piso (kit)<input name="km2" type="number" inputmode="decimal" min="1" step="any" value="${s.km2}"></label><small style="display:block;margin-top:4px">Media de los pisos hechos, calculada para estos m². Cambia lo que no cuadre; lo que dejes a 0 no se apunta.</small>`:`<button type="button" class="b w" data-a="kit" style="margin-top:12px;min-height:46px">⚡ Kit piso</button><small style="display:block;margin-top:4px">Pone de golpe el material de siempre de un piso (media de 20 m²).</small>`}`:''}
- ${s.L.map((l,k)=>{const m=matBy(l.m);return `<fieldset class="ln">${s.L.length>1?`<button type="button" class="x" data-del="${k}">${IC.x}</button>`:''}<label>Material<select name="m">${matOpts(l.m)}</select></label><div class="r2">${stpQ('q','Cantidad',l.q)}${m?.m2?`<label>Unidad<select name="u">${Object.entries(UM).map(([k2,[,n]])=>`<option value="${k2}"${l.u===k2?' selected':''}>${k2==='u'?esc(m.u||'ud'):n}</option>`).join('')}</select></label>`:`<label>Unidad<input value="${esc(m?.u||'ud')}" disabled></label>`}</div>${m?`<small>Stock actual: ${fmt(m.st)} ${esc(m.u||'ud')}</small>`:''}</fieldset>`}).join('')}
+ ${s.L.map((l,k)=>{const m=matBy(l.m);return `<fieldset class="ln">${s.L.length>1?`<button type="button" class="x" data-del="${k}">${IC.x}</button>`:''}<label>Material<input class="mq" value="${esc(m?m.n:(l.t||''))}" placeholder="Escribe: tuerca m4, cinta 75…" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80"></label><input type="hidden" name="m" value="${esc(m?l.m:'')}"><div class="absg" hidden></div><div class="r2">${stpQ('q','Cantidad',l.q)}${m?.m2?`<label>Unidad<select name="u">${Object.entries(UM).map(([k2,[,n]])=>`<option value="${k2}"${l.u===k2?' selected':''}>${k2==='u'?esc(m.u||'ud'):n}</option>`).join('')}</select></label>`:`<label>Unidad<input value="${esc(m?.u||'ud')}" disabled></label>`}</div>${m?`<small>Stock actual: ${fmt(m.st)} ${esc(m.u||'ud')}</small>`:''}</fieldset>`}).join('')}
  <button type="button" class="gh" data-a="add">+ Otro material</button>
  <label>Nota (opcional)<input name="nt" value="${esc(s.nt)}" placeholder="${tipo==='out'?'Ej. albarán nº, quién lo lleva…':'Ej. proveedor, nº factura…'}"></label>
  <div class="bt"><button type="button" class="b cx">Cancelar</button><button class="pri">Guardar</button></div></form>`};
- dlg.oninput=null;
- dlg.onchange=ev=>{if(ev.target.name==='m'){collect();setTimeout(draw,0)}if(ev.target.name==='km2'){collect();const v=+ev.target.value;if(v>0){const n=KITB.length;s.km2=v;s.L=[...kitLines(v),...s.L.slice(n)];setTimeout(draw,0)}}};
+ dlg.oninput=ev=>{const mq=ev.target.closest('.mq');if(!mq)return;const fs=mq.closest('.ln'),g=fs.querySelector('.absg');fs.querySelector('[name=m]').value='';const L=matSug(mq.value);if(norm(mq.value.trim()).length<2){g.hidden=true;return}g.hidden=false;g.innerHTML=sugHTML(L)};
+ dlg.onchange=ev=>{if(ev.target.name==='km2'){collect();const v=+ev.target.value;if(v>0){const n=KITB.length;s.km2=v;s.L=[...kitLines(v),...s.L.slice(n)];setTimeout(draw,0)}}};
  dlg.onclick=ev=>{if(ev.target===dlg)return;if(stepClick(ev)||sugClick(ev))return;
-  if(ev.target.closest('.cx')){dlg.onchange=null;return back?obra(s.o||o0):dlg.close()}
+  const pk=ev.target.closest('.ln [data-pk]');if(pk){const fs=pk.closest('.ln'),k=[...dlg.querySelectorAll('.ln')].indexOf(fs);fs.querySelector('[name=m]').value=pk.dataset.pk;collect();draw();const q=dlg.querySelectorAll('.ln')[k]?.querySelector('[name=q]');if(q){q.focus();q.select?.()}return}
+  if(ev.target.closest('.cx')){dlg.onchange=null;dlg.oninput=null;return back?obra(s.o||o0):dlg.close()}
   const dl=ev.target.closest('[data-del]');if(dl){collect();s.L.splice(+dl.dataset.del,1);draw();return}
-  if(ev.target.closest('[data-a=add]')){collect();s.L.push({m:X.mat[0].id,q:1,u:'u'});draw()}
-  if(ev.target.closest('[data-a=kit]')){collect();const ex=s.L.filter(l=>l.q>0&&!s.kit&&!(s.L.length===1&&l.m===X.mat[0].id&&l.q===1));s.km2=20;s.L=[...kitLines(20),...ex];s.kit=1;draw();dlg.scrollTop=0}};
- dlg.onsubmit=ev=>{ev.preventDefault();collect();const L=s.L.filter(l=>l.q>0&&matBy(l.m));if(!L.length)return toast('Pon alguna cantidad');if(tipo==='out'&&!s.o)return toast('Elige la obra');
+  if(ev.target.closest('[data-a=add]')){collect();s.L.push({m:'',q:1,u:'u'});draw();const a=[...dlg.querySelectorAll('.ln .mq')].pop();a?.focus()}
+  if(ev.target.closest('[data-a=kit]')){collect();const ex=s.L.filter(l=>l.q>0&&l.m&&!s.kit);s.km2=20;s.L=[...kitLines(20),...ex];s.kit=1;draw();dlg.scrollTop=0}};
+ dlg.onsubmit=ev=>{ev.preventDefault();collect();for(const l of s.L)if(!matBy(l.m)&&l.t){const k=norm(l.t),hit=X.mat.find(x=>norm(x.n)===k)||(matSug(l.t,2).length===1?matSug(l.t,1)[0]:null);if(hit)l.m=hit.id;else{draw();return toast('Toca «'+l.t+'» en la lista de sugerencias')}}const L=s.L.filter(l=>l.q>0&&matBy(l.m));if(!L.length)return toast('Pon alguna cantidad');if(tipo==='out'&&!s.o)return toast('Elige la obra');
   let neg=[];for(const l of L){const m=matBy(l.m),q=l.q*(m.m2?UM[l.u]?.[0]||1:1);X.mv.push({id:uid(),f:s.f,m:l.m,q,o:tipo==='out'?s.o:'',t:tipo,env:false,nt:s.nt});m.st=Math.round(((+m.st||0)+(tipo==='out'?-q:q))*1000)/1000;if(tipo==='in')delete m.ped;if(m.st<0&&!FIB(m)&&m.id!=='kVALL')neg.push(m.n)}
   if(tipo==='out')addObra(s.o);save();sx();dlg.onchange=null;render();
   toast(neg.length?'Guardado · ojo: stock negativo en '+neg.join(', '):(tipo==='out'?'Salida guardada · pendiente de oficina':'Entrada guardada'));
@@ -5818,7 +5823,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=79;
+window.APPV=80;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
