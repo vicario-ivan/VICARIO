@@ -1553,10 +1553,10 @@ function mvRow(v,showObra=true){const m2=m2of(v);
 
 
 /* --- totales del albarán: siempre arriba, agrupados, sin abrir historial --- */
+function hLinOf(mv){return Math.round(mv.filter(v=>['h','hora','horas'].includes(norm(mvU(v)||'').trim())).reduce((s,v)=>s+(+v.q||0),0)*1000)/1000}
 function albTotals(T,mv,m2){
  const r3=n=>Math.round(n*1000)/1000;
- const isH=v=>['h','hora','horas'].includes(norm(mvU(v)||'').trim());
- const hLin=r3(mv.filter(isH).reduce((s,v)=>s+(+v.q||0),0));
+ const hLin=hLinOf(mv);
  const hTot=r3(T.n+T.tr+T.x+hLin);
  const G=new Map();
  for(const v of mv){const n=mvN(v),u=mvU(v)||'',k=norm(n)+'|'+norm(u);
@@ -4147,8 +4147,8 @@ const od=owDraw;owDraw=function(){const r=od.apply(this,arguments);requestAnimat
 function abiFrom(o){const i=oi(o),g=X.abG?add(X.abG,1):'',mx=r=>g&&(!r||r<g)?g:r;if(i.abd)return i.abd;if(i.ab)return mx(add(i.ab,1));if(i.cb==='adm'&&i.ph)return mx(add(i.ph,1));
  const pm=mvObra(o).filter(v=>!v.env&&v.f).map(v=>v.f).sort()[0];return mx(pm&&pm<curWk?pm:curWk)}
 function abiMv(o,from){return mvObra(o).filter(v=>!v.nx&&(!v.env||(v.f&&v.f>=from))).sort((a,b)=>(a.f||'').localeCompare(b.f||''))}
-function abiData(o){const from=abiFrom(o),{P,T}=hoursObra(o,from,today),mv=abiMv(o,from),hh=hhObra(o,from,null);return{from,P,T,mv,hh,m2:mv.reduce((s,v)=>s+m2of(v),0),h:T.n+T.tr+T.x}}
-function abiBanner(o,from,T,mv,m2){const i=oi(o),h=T.n+T.tr+T.x;return `<div class="abib"><div class="abit"><span class="abid"></span><b>Albarán abierto</b><button type="button" class="abich" data-a="abid">Desde el ${esc(lab(from))} ›</button></div>
+function abiData(o){const from=abiFrom(o),{P,T}=hoursObra(o,from,today),mv=abiMv(o,from),hh=hhObra(o,from,null);return{from,P,T,mv,hh,m2:mv.reduce((s,v)=>s+m2of(v),0),h:T.n+T.tr+T.x+hLinOf(mv)}}
+function abiBanner(o,from,T,mv,m2){const i=oi(o),h=T.n+T.tr+T.x+hLinOf(mv);return `<div class="abib"><div class="abit"><span class="abid"></span><b>Albarán abierto</b><button type="button" class="abich" data-a="abid">Desde el ${esc(lab(from))} ›</button></div>
  <div class="abik"><span><b>${fmt(h)}</b><i>horas</i></span><span><b>${m2?f2(m2):'0'}</b><i>m² fibra</i></span><span><b>${mv.length}</b><i>${mv.length==1?'línea':'líneas'} material</i></span></div>
  <small>Se va llenando solo cada día con las horas y el material que apuntes en esta obra.${i.ab?' Último enviado el '+esc(lab(i.ab))+'.':''}</small></div>`}
 function abiCard(o){const d=abiData(o),i=oi(o);return `<button type="button" class="abic" data-w="abi"><span class="abii">${IC.send}</span><span class="f1"><b>Albarán abierto</b><small>Desde el ${esc(lab(d.from))} · ${fmt(d.h)} h${d.m2?' · '+f2(d.m2)+' m²':''} · ${d.mv.length} línea${d.mv.length==1?'':'s'}</small></span><em>Enviar</em>${IC.r}</button>`}
@@ -5848,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=84;
+window.APPV=85;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
