@@ -1551,6 +1551,29 @@ function obra(o){
 function mvRow(v,showObra=true){const m2=m2of(v);
  const[sn,sc]=mvSt(v);return `<div class="it"><span class="f1"><b>${esc(mvN(v))}</b><br><small>${esc(fd(v))}${showObra?(v.t==='in'?' · Entrada (compra)':' · '+esc(v.o||'sin obra')):''}${m2?' · '+f2(m2)+' m²':''}${v.nt?' · '+esc(v.nt):''}</small></span><b style="white-space:nowrap">${v.t==='in'?'+':''}${esc(qtxt(v))}</b>${v.t==='out'?`<button type="button" class="tag" data-mv="${v.id}" style="--c:${sc};border:0;padding:6px 9px">${sn}</button>`:''}</div>`}
 
+
+/* --- totales del albarán: siempre arriba, agrupados, sin abrir historial --- */
+function albTotals(T,mv,m2){
+ const r3=n=>Math.round(n*1000)/1000;
+ const isH=v=>['h','hora','horas'].includes(norm(mvU(v)||'').trim());
+ const hLin=r3(mv.filter(isH).reduce((s,v)=>s+(+v.q||0),0));
+ const hTot=r3(T.n+T.tr+T.x+hLin);
+ const G=new Map();
+ for(const v of mv){const n=mvN(v),u=mvU(v)||'',k=norm(n)+'|'+norm(u);
+  const g=G.get(k)||{n,u,q:0,sin:0,lin:0,m2:0};g.lin++;
+  if(v.q==null||v.q==='')g.sin++;else g.q=r3(g.q+(+v.q||0));
+  g.m2=r3(g.m2+m2of(v));G.set(k,g)}
+ const L=[...G.values()].sort((a,b)=>a.n.localeCompare(b.n,'es')||a.u.localeCompare(b.u,'es'));
+ return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 8px">Totales del albarán</h3>
+ <div style="display:flex;gap:10px;text-align:center">
+  <span style="flex:1"><b style="font-size:26px">${fmt(hTot)}</b><br><small>horas en total</small></span>
+  ${m2?`<span style="flex:1"><b style="font-size:26px">${f2(m2)}</b><br><small>m² fibra</small></span>`:''}
+  <span style="flex:1"><b style="font-size:26px">${mv.length}</b><br><small>${mv.length==1?'línea':'líneas'}</small></span>
+ </div>
+ <p style="margin:8px 0 0;text-align:center"><small>Trabajo ${fmt(T.n)} h · Transporte ${fmt(T.tr)} h · Extra ${fmt(T.x)} h${hLin?' · Líneas de horas '+fmt(hLin)+' h':''}</small></p>
+ ${L.length?`<h3 style="margin:14px 0 2px">Total de todo</h3>${L.map(g=>`<div class="it"><span class="f1"><b>${esc(g.n)}</b>${g.lin>1?`<br><small>${g.lin} líneas</small>`:''}${g.m2?`<br><small>${f2(g.m2)} m²</small>`:''}</span><b style="white-space:nowrap">${g.sin&&!g.q?'—':fmt(g.q)}${g.u?' '+esc(g.u):''}</b></div>`).join('')}`:'<p style="margin:10px 0 0"><small>Sin material en este periodo.</small></p>'}
+ </div>`}
+
 /* --- albarán --- */
 function albaran(o,per='abi',tab='pend'){
  const _i=oi(o),PR={abi:['Abierto',abiFrom(o),null],todo:['Desde inicio',null,null],...(_i.cb==='adm'&&_i.ph?{ult:['Desde último parte',add(_i.ph,1),null]}:{}),mes:['Este mes',monthStart(today),null],ant:['Mes anterior',monthStart(add(monthStart(today),-1)),add(monthStart(today),-1)],sem:['Semana '+isoWeek(wk),wk,add(wk,6)]};
@@ -1559,6 +1582,7 @@ function albaran(o,per='abi',tab='pend'){
  dlg.innerHTML=`<form class="in">${shd('Albarán',esc(pn),null)}
  <div class="seg" style="margin-top:0">${Object.entries(PR).map(([k,[n]])=>`<button type="button" class="chip${k===per?' on':''}" data-per="${k}">${esc(n)}</button>`).join('')}</div>
  ${per==='abi'?abiBanner(o,from,T,mv,m2):''}<div class="card abhero" style="margin-top:12px;--h:${hue(o)}"><small>${esc(p.length>1?p[0]:'Sin cliente')}</small><h3 style="margin:2px 0">${esc(p.length>1?p.slice(1).join(' · '):o)}</h3><small>${from?lab(from)+' – '+lab(to||today):'Desde el inicio'} · ${otag(o)} · <b>${pe.filter(([n])=>n!==HPRE).length} operario${pe.filter(([n])=>n!==HPRE).length==1?'':'s'}</b></small></div>
+ ${albTotals(T,mv,m2)}
  <div class="card"><h3>Horas</h3>${pe.length?`<table><tr><th>Operario</th><th>Trab.</th><th>Transp.</th><th>Extra</th></tr>${pe.map(([n,v])=>`<tr class="abtr" data-hp="${esc(n)}"><td>${esc(n)}${hajN(o,n,from,to)?' <span class="abaj">ajustado</span>':''}</td><td><b>${fmt(v.n)}</b></td><td>${fmt(v.tr)}</td><td>${fmt(v.x)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${fmt(T.n)}</b></td><td><b>${fmt(T.tr)}</b></td><td><b>${fmt(T.x)}</b></td></tr></table>`:'<small>Sin horas en este periodo.</small>'}<button type="button" class="gh abadd" data-a="addh">+ Añadir horas</button><small class="abhint">Toca un operario para corregir sus horas.</small>${X.enc.length?`<p style="margin:6px 0 0"><small>No incluye a: ${esc(X.enc.join(', '))}</small></p>`:''}${hh.length?`<details style="margin-top:8px"><summary>Detalle horas anteriores (${hh.length})</summary>${hh.map(h=>`<div class="it"><span class="f1"><small><b>${esc(h.fl||lab(h.f))}</b></small><br><small>${esc(h.det)}</small></span><b>${fmt(h.n)} h${h.x?' +'+fmt(h.x):''}</b></div>`).join('')}</details>`:''}</div>
  ${(()=>{const mP=mv.filter(v=>!v.env),mE=mv.filter(v=>v.env),L=tab==='env'?mE:mP;return `<div class="card"><h3>Material</h3><div class="seg" style="margin-top:4px"><button type="button" class="chip${tab!=='env'?' on':''}" data-alt="pend" style="--c:#007aff">Falta enviar (${mP.length})</button><button type="button" class="chip${tab==='env'?' on':''}" data-alt="env" style="--c:#34c759">Enviado (${mE.length})</button></div>${L.length?L.map(v=>`<div class="it abmi ${v.cmp?'c':v.env?'e':'p'}" data-amv="${v.id}" style="background:${v.cmp?'#ff95001c':v.env?'#34c75914':'#007aff1c'};border-radius:10px;padding:9px 10px;margin-bottom:4px;border:0"><span class="f1"><b>${esc(mvN(v))}</b><br><small>${esc(fd(v))}${m2of(v)?' · '+f2(m2of(v))+' m²':''}${v.nt?' · '+esc(v.nt):''}${v.cmp?' · por comprobar':''}</small></span><b>${esc(qtxt(v))}</b><i class="abch">›</i></div>`).join(''):`<small>${!mv.length?'Sin material en este periodo.':tab==='env'?'Todavía no hay material enviado a oficina en este periodo.':'Nada pendiente: todo el material está enviado a oficina.'}</small>`}
  <button type="button" class="gh abadd" data-a="addm">+ Añadir material</button>${per==='abi'?abiNx(o):''}${m2?`<p style="margin:10px 0 0;font-weight:700">Fibra total: ${f2(m2)} m²</p>`:''}<p style="margin:6px 0 0"><small>${tab==='env'?'Material ya enviado a oficina':'Azul: pendiente de enviar a oficina · naranja: por comprobar'}</small></p></div>`})()}
@@ -5824,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=81;
+window.APPV=84;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
