@@ -4744,9 +4744,9 @@ window.quickView=function(){const DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4],ppl=visP()
   if(d.e==='Trabajo'&&d.t.length){d.t.forEach(x=>obs[x.o]=1);const ky=o=>window.obKey?obKey(o):nm(o);if(d.t.length>1)return `<button class="qc split n${Math.min(4,d.t.length)}${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t.o)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>`<span class="half" style="background:${col(t.o)}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(+t.n||0)}h</i></span>`).join('')}</button>`;const t=d.t[0];return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}" aria-label="${esc(nm(t.o)+' '+fmt(hrs(d))+' h')}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(hrs(d))}h</i></button>`}
   if(SA[d.e])return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${SC[d.e]}"><span>${SA[d.e]}</span></button>`;
   return `<button class="qc qe${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
- const H=window.innerHeight,avail=H-120-Math.min(.22*H,Math.ceil(Object.keys(obs).length/2)*20),rh=Math.max(20,Math.min(54,Math.floor(avail/Math.max(1,ppl.length))-2)),fs=rh<26?9:rh<34?10.5:12;
+ const rh=38,fs=11;
  el.innerHTML=`<div class="qh"><b>Semana ${isoWeek(wk)} <small>${lab(wk)} – ${lab(add(wk,DI.length-1))}</small></b><button data-q="we">${M.we?'L–V':'+ S/D'}</button><button data-q="x">Cerrar</button></div>
- <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,1.05fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd${add(wk,i)===today?' tod':''}">${DL[i]} ${+add(wk,i).slice(8)}${add(wk,i)===today?' · HOY':''}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
+ <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,.92fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd${add(wk,i)===today?' tod':''}">${DL[i]} ${+add(wk,i).slice(8)}${add(wk,i)===today?' · HOY':''}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
  <div class="ql">${Object.keys(obs).filter(Boolean).sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(o=>`<span><i style="background:${col(o)}"></i>${esc(nm(o))}</span>`).join('')}</div>`;
  el.onclick=ev=>{const q=ev.target.closest('[data-q]');if(q){if(q.dataset.q==='x'){el.remove();return}M.we=!M.we;sm();rSe();return quickView()}
   const b=ev.target.closest('[data-i]');if(b){edit(b.dataset.n,+b.dataset.i);const re=()=>{if(dlg.open)return setTimeout(re,300);if(document.getElementById('qv'))quickView()};setTimeout(re,400)}};
@@ -5848,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=89;
+window.APPV=90;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6250,5 +6250,15 @@ button{min-height:40px}
 #qv .qn{padding-right:2px}
 #qv .ql{font-size:12px;gap:5px 12px}
 @media(max-width:430px){#qv{padding-left:4px;padding-right:4px}#qv .qg{gap:2px}}
+
+/* Toda la semana v89 foto Iván: fila partida legible + leyenda sin solapar */
+#qv .qg{overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:4px;align-content:start}
+#qv .ql{flex:none;background:var(--bg,#f2f2f7);border-top:1px solid rgba(0,0,0,.12);padding:8px 4px 2px;max-height:20vh;position:relative;z-index:2}
+#qv .qc.split{min-height:38px}
+#qv .qc.split .half{min-height:17px;gap:2px;padding:0 2px}
+#qv .qc.split .half span{font-size:9.5px;letter-spacing:-.03em}
+#qv .qc.split .half i{font-size:9.5px;padding:0 3px}
+#qv .qc.tod{outline:2.5px solid #171a20;outline-offset:-2.5px;box-shadow:inset 0 0 0 4px #e31937}
+#qv .qc.split.tod{box-shadow:none}
 </style>
 </body></html>
