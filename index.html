@@ -1016,7 +1016,7 @@ function wselPick(){const has=n=>get(wk,n).some(d=>d.e!=='Sin asignar');let mine
 /* ---------- EQUIPO (día) ---------- */
 const dayInfo=(n,i)=>get(wk,n)[i];
 function rEq(){const VP=visP();rWsel();
- const days=DN.map((x,i)=>{const dt=add(wk,i),as=VP.filter(n=>dayInfo(n,i).e!=='Sin asignar').length,we=i>=5;return `<button data-i="${i}" class="${i==di?'on':''}${dt===today?' tod':''}${we?' we':''}" aria-label="${x} ${+dt.slice(8)}${we?', descanso':''}">${x.slice(0,3)}<b>${+dt.slice(8)}</b><i>${we&&!as?'descanso':as+'/'+VP.length}</i></button>`});
+ const days=DN.map((x,i)=>{const dt=add(wk,i),as=VP.filter(n=>dayInfo(n,i).e!=='Sin asignar').length,we=i>=5;return `<button data-i="${i}" class="${i==di?'on':''}${dt===today?' tod':''}${we?' we':''}" aria-label="${x} ${+dt.slice(8)}${dt===today?', hoy':''}${we?', descanso':''}">${dt===today?'<u class="hoyB">HOY</u>':''}${x.slice(0,3)}<b>${+dt.slice(8)}</b><i>${we&&!as?'descanso':as+'/'+VP.length}</i></button>`});
  $('#dy').innerHTML=days.join('');
  let cw=0,cu=0,ca=0,h=0;for(const n of VP){const d=dayInfo(n,di);if(d.e==='Trabajo'){cw++;h+=hrs(d)}else if(d.e==='Sin asignar')cu++;else ca++}
  const stt=(k,v,l,c)=>`<button class="stat${filt===k?' on':''}" data-f="${k}"><b${c&&v?` style="color:${c}"`:''}>${v}</b><small>${l}</small></button>`;
@@ -1133,7 +1133,7 @@ function rSe(){const{P:Pp,O,T}=tots();
  $('#skp').innerHTML=[[T.n,'h trabajo'],[T.tr,'h transporte'],[T.x,'h extra'],[Object.keys(Pp).length,'operarios'],[Object.keys(O).length,'obras activas'],[T.n+T.tr+T.x,'h totales']].map(([v,l])=>`<div class="stat"><b>${fmt(v)}</b><small>${l}</small></div>`).join('');
  $('#hidE').classList.toggle('on',hideE);
  rWsel();const ppl=visP().filter(n=>!hideE||get(wk,n).some(d=>d.e!=='Sin asignar'));const weN=ppl.reduce((s,n)=>s+[5,6].filter(i=>get(wk,n)[i].e!=='Sin asignar').length,0),DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4];$('#weT').classList.toggle('on',!!M.we);$('#weT').textContent=(M.we?'Ocultar':'Ver')+' sáb y dom'+(weN?' · '+weN:'');try{$('#sgr').parentNode.classList.toggle('wide',!!M.wide)}catch{}
- const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>`<th${add(wk,i)===today?' class="tdy"':''}>${DL[i]}<small>${+add(wk,i).slice(8)}</small></th>`).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
+ const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>`<th${add(wk,i)===today?' class="tdy" aria-label="Hoy"':''}>${DL[i]}<small>${+add(wk,i).slice(8)}</small>${add(wk,i)===today?'<u class="hoyB">HOY</u>':''}</th>`).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
   if(d.e==='Trabajo'&&d.t.length){const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc((parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—')}${d.t.length>1?' +'+(d.t.length-1):''}</span>`;const k=(window.obKey?obKey(t.o):short(t.o))+(d.t.length>1?' +'+(d.t.length-1):'');return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}
   else if(SA[d.e])c=`<button class="cell st" style="--c:${SC[d.e]}" data-n="${esc(n)}" data-i="${i}">${SA[d.e]}</button>`;
   else c=`<button class="cell em" data-n="${esc(n)}" data-i="${i}">+</button>`;return `<td${add(wk,i)===today?' class="tdy"':''}>${c}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin asignaciones esta semana.</div>';
@@ -3848,8 +3848,8 @@ function autoOpen(w,mode){w=w||wk;mode=mode||M.aqm||'rep';const nx=add(w,7),days
  dlg.innerHTML=`<form class="in">${shd('Cuadrante automático',wkLab(w),null)}${w===wk&&w===curWk||w<=curWk?seg:''}
  ${act.length?`<div class="hero2"><div class="row" style="gap:18px"><div><b>${nNew}</b><br><small>días a rellenar</small></div><div><b>${act.length}</b><br><small>obras activas</small></div></div></div>
  <p style="margin:0 0 8px"><small>Solo relleno los días que están <b>sin asignar</b>. Lo que ya tienes puesto, las vacaciones y las bajas no se tocan. En azul, lo nuevo.</small></p>
- <div class="card" style="overflow-x:auto;padding:8px 10px"><table class="aqt"><tr><th>Operario</th>${days.map(j=>`<th>${DLS[j]}</th>`).join('')}</tr>
- ${ppl.map(n=>`<tr><td><b>${esc(n)}</b></td>${plan[n].map(c=>c.keep?`<td class="k">${esc(c.o?short(c.o):c.e==='Trabajo'?'—':c.e)}</td>`:c.o?`<td class="n" title="${esc(WH[c.why])}">${esc(short(c.o))}</td>`:'<td>—</td>').join('')}</tr>`).join('')}</table></div>
+ <div class="card" style="overflow-x:auto;padding:8px 10px"><table class="aqt"><tr><th>Operario</th>${days.map(j=>`<th${add(w,j)===today?' class="tdy"':''}>${DLS[j]}${add(w,j)===today?' <u class="hoyB">HOY</u>':''}</th>`).join('')}</tr>
+ ${ppl.map(n=>`<tr><td><b>${esc(n)}</b></td>${plan[n].map((c,ci)=>c.keep?`<td class="k${add(w,days[ci])===today?' tdy':''}">${esc(c.o?short(c.o):c.e==='Trabajo'?'—':c.e)}</td>`:c.o?`<td class="n${add(w,days[ci])===today?' tdy':''}" title="${esc(WH[c.why])}">${esc(short(c.o))}</td>`:`<td${add(w,days[ci])===today?' class="tdy"':''}>—</td>`).join('')}</tr>`).join('')}</table></div>
  <p style="margin:6px 2px 12px"><small>Cómo decide: si alguien ya está en una obra activa, continúa allí; si no, va a la obra con más prioridad (remates, fecha de fin cercana, m² pendientes, tareas) y mejor si ya la conoce, repartiendo para no cargar una sola obra.</small></p>
  <button type="button" class="pri w" data-a="ap" style="min-height:50px"${nNew?'':' disabled'}>Aplicar ${nNew} día${nNew==1?'':'s'}</button>`:'<div class="empty">No hay obras activas (Iniciadas o Queda poco) a las que asignar.</div>'}</form>`;
  dlg.onclick=e=>{if(e.target.closest('.cx'))return dlg.close();const md=e.target.closest('[data-md]');if(md){M.aqm=md.dataset.md;sm();return autoOpen(w,md.dataset.md)}
@@ -4741,12 +4741,12 @@ window.quickView=function(){const DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4],ppl=visP()
  let el=document.getElementById('qv');if(!el){el=document.createElement('div');el.id='qv';document.body.appendChild(el)}
  const obs={};const col=o=>`hsl(${WH[o]??hue(o)} 62% 46%)`;
  const rows=ppl.map(n=>{const r=get(wk,n);return `<div class="qn" data-fic="${esc(n)}"><span class="owav sm" style="--h:${hue(n)};width:calc(var(--fs) + 9px);height:calc(var(--fs) + 9px);font-size:calc(var(--fs) - 2px);flex:none">${esc(ini(n))}</span>${esc(n)}<em>${Pp[n]?fmt(Pp[n].n):''}</em></div>`+DI.map(i=>{const d=r[i];
-  if(d.e==='Trabajo'&&d.t.length){const t=d.t[0];obs[t.o]=1;d.t.slice(1).forEach(x=>obs[x.o]=1);return `<button class="qc" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(hrs(d))}h${d.t.length>1?' +'+(d.t.length-1):''}</i></button>`}
-  if(SA[d.e])return `<button class="qc" data-n="${esc(n)}" data-i="${i}" style="background:${SC[d.e]}"><span>${SA[d.e]}</span></button>`;
-  return `<button class="qc qe" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
+  if(d.e==='Trabajo'&&d.t.length){const t=d.t[0];obs[t.o]=1;d.t.slice(1).forEach(x=>obs[x.o]=1);return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(hrs(d))}h${d.t.length>1?' +'+(d.t.length-1):''}</i></button>`}
+  if(SA[d.e])return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${SC[d.e]}"><span>${SA[d.e]}</span></button>`;
+  return `<button class="qc qe${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
  const H=window.innerHeight,avail=H-120-Math.min(.22*H,Math.ceil(Object.keys(obs).length/2)*20),rh=Math.max(20,Math.min(54,Math.floor(avail/Math.max(1,ppl.length))-2)),fs=rh<26?9:rh<34?10.5:12;
  el.innerHTML=`<div class="qh"><b>Semana ${isoWeek(wk)} <small>${lab(wk)} – ${lab(add(wk,DI.length-1))}</small></b><button data-q="we">${M.we?'L–V':'+ S/D'}</button><button data-q="x">Cerrar</button></div>
- <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,1.25fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd">${DL[i]} ${+add(wk,i).slice(8)}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
+ <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,1.25fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd${add(wk,i)===today?' tod':''}">${DL[i]} ${+add(wk,i).slice(8)}${add(wk,i)===today?' · HOY':''}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
  <div class="ql">${Object.keys(obs).filter(Boolean).sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(o=>`<span><i style="background:${col(o)}"></i>${esc(nm(o))}</span>`).join('')}</div>`;
  el.onclick=ev=>{const q=ev.target.closest('[data-q]');if(q){if(q.dataset.q==='x'){el.remove();return}M.we=!M.we;sm();rSe();return quickView()}
   const b=ev.target.closest('[data-i]');if(b){edit(b.dataset.n,+b.dataset.i);const re=()=>{if(dlg.open)return setTimeout(re,300);if(document.getElementById('qv'))quickView()};setTimeout(re,400)}};
@@ -5848,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=85;
+window.APPV=86;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6159,5 +6159,37 @@ html.dark .abc em.cm{background:#3a2c10;color:#ffb340}html.dark .abc em.old{back
 :focus-visible{outline:3px solid color-mix(in srgb,var(--pri,#0a84ff) 65%,transparent);outline-offset:2px;border-radius:8px}
 .pi small,.stat small{color:var(--mut)}
 button{min-height:40px}
+
+/* ===== Día de hoy muy resaltado (17/12/2026, sin publicar) ===== */
+.hoyB{display:inline-block;background:#e31937;color:#fff;font-size:9px;font-weight:800;letter-spacing:.08em;line-height:1;padding:3px 5px;border-radius:999px;text-decoration:none;vertical-align:2px}
+/* Tira de días (Equipo) */
+.days button{position:relative}
+.days button.tod{opacity:1!important;background:#ffe9ec!important;color:#8f0f24!important;box-shadow:inset 0 0 0 2.5px #e31937,0 4px 14px rgba(227,25,55,.28)!important}
+.days button.tod b{color:#c8102e!important;font-size:20px}
+.days button.tod i{color:#8f0f24!important;font-weight:700}
+.days button.tod .hoyB{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:1;box-shadow:0 2px 8px rgba(227,25,55,.45)}
+.days button.tod.on{background:#e31937!important;color:#fff!important;box-shadow:inset 0 0 0 2.5px #8f0f24,0 6px 18px rgba(227,25,55,.45)!important}
+.days button.tod.on b,.days button.tod.on i{color:#fff!important}
+.days button.tod.on .hoyB{background:#171a20}
+/* Rejilla cuadrante semanal: cabecera y columna de hoy */
+.grid thead th.tdy::before{background:linear-gradient(160deg,#ff4d6d,#e31937 55%,#8f0f24)!important;box-shadow:0 6px 18px rgba(227,25,55,.5)!important}
+.grid thead th.tdy .hoyB{margin-top:2px;background:#171a20}
+#sgr .grid td.tdy{background:rgba(227,25,55,.10)!important;border-radius:12px}
+.grid td.tdy .cell{outline:2.5px solid #e31937!important;outline-offset:1px;box-shadow:0 4px 14px rgba(227,25,55,.30)!important}
+.grid td.tdy .cell.em{background:#ffe9ec!important;border-color:#e31937!important;color:#c8102e!important}
+/* Vista rápida del cuadrante */
+#qv .qd.tod{color:#fff;background:#e31937;border-radius:6px;padding:2px 0;box-shadow:0 3px 10px rgba(227,25,55,.45)}
+#qv .qc.tod{outline:2.5px solid #e31937;outline-offset:-1px;box-shadow:inset 0 0 0 2px #fff}
+/* Ficha operario y barras de la semana (clase .on = hoy) */
+.fhwk span.on small{color:#c8102e!important;font-weight:800}
+.fhwk span.on small::after{content:' · HOY';color:#e31937}
+.fhwk span.on em{box-shadow:0 0 0 2.5px #e31937,0 4px 14px rgba(227,25,55,.30)!important}
+.wkc.on small{color:#c8102e!important;font-weight:800}
+.wkc.on small::after{content:' · HOY';color:#e31937}
+.wkc.on i{box-shadow:inset 0 0 0 2px #e31937}
+.wkc.on s{background:linear-gradient(#ff4d6d,#e31937)!important}
+/* Cuadrante automático */
+.aqt th.tdy{background:#ffe9ec;color:#8f0f24;box-shadow:inset 0 -3px 0 #e31937}
+.aqt td.tdy{background:rgba(227,25,55,.10);box-shadow:inset 2px 0 0 #e31937,inset -2px 0 0 #e31937}
 </style>
 </body></html>
