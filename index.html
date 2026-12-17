@@ -1134,7 +1134,7 @@ function rSe(){const{P:Pp,O,T}=tots();
  $('#hidE').classList.toggle('on',hideE);
  rWsel();const ppl=visP().filter(n=>!hideE||get(wk,n).some(d=>d.e!=='Sin asignar'));const weN=ppl.reduce((s,n)=>s+[5,6].filter(i=>get(wk,n)[i].e!=='Sin asignar').length,0),DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4];$('#weT').classList.toggle('on',!!M.we);$('#weT').textContent=(M.we?'Ocultar':'Ver')+' sáb y dom'+(weN?' · '+weN:'');try{$('#sgr').parentNode.classList.toggle('wide',!!M.wide)}catch{}
  const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>`<th${add(wk,i)===today?' class="tdy" aria-label="Hoy"':''}>${DL[i]}<small>${+add(wk,i).slice(8)}</small>${add(wk,i)===today?'<u class="hoyB">HOY</u>':''}</th>`).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
-  if(d.e==='Trabajo'&&d.t.length){const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc((parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—')}${d.t.length>1?' +'+(d.t.length-1):''}</span>`;const k=(window.obKey?obKey(t.o):short(t.o))+(d.t.length>1?' +'+(d.t.length-1):'');return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}
+  if(d.e==='Trabajo'&&d.t.length){const nm=t=>M.wide?(parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—':(window.obKey?obKey(t.o):short(t.o));if(d.t.length>1)c=`<button class="cell oc split" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>{const k=nm(t);return `<span class="half" style="--h:${WH[t.o]??hue(t.o)}"><span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span><b>${fmt(+t.n||0)}</b></span>`}).join('')}</button>`;else{const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc(nm(t))}</span>`;const k=nm(t);return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}}
   else if(SA[d.e])c=`<button class="cell st" style="--c:${SC[d.e]}" data-n="${esc(n)}" data-i="${i}">${SA[d.e]}</button>`;
   else c=`<button class="cell em" data-n="${esc(n)}" data-i="${i}">+</button>`;return `<td${add(wk,i)===today?' class="tdy"':''}>${c}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin asignaciones esta semana.</div>';
  const oe=Object.entries(O).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...oe.map(x=>x[1].n));
@@ -4741,7 +4741,7 @@ window.quickView=function(){const DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4],ppl=visP()
  let el=document.getElementById('qv');if(!el){el=document.createElement('div');el.id='qv';document.body.appendChild(el)}
  const obs={};const col=o=>`hsl(${WH[o]??hue(o)} 62% 46%)`;
  const rows=ppl.map(n=>{const r=get(wk,n);return `<div class="qn" data-fic="${esc(n)}"><span class="owav sm" style="--h:${hue(n)};width:calc(var(--fs) + 9px);height:calc(var(--fs) + 9px);font-size:calc(var(--fs) - 2px);flex:none">${esc(ini(n))}</span>${esc(n)}<em>${Pp[n]?fmt(Pp[n].n):''}</em></div>`+DI.map(i=>{const d=r[i];
-  if(d.e==='Trabajo'&&d.t.length){const t=d.t[0];obs[t.o]=1;d.t.slice(1).forEach(x=>obs[x.o]=1);return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(hrs(d))}h${d.t.length>1?' +'+(d.t.length-1):''}</i></button>`}
+  if(d.e==='Trabajo'&&d.t.length){d.t.forEach(x=>obs[x.o]=1);if(d.t.length>1)return `<button class="qc split${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}">${d.t.map(t=>`<span class="half" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(+t.n||0)}h</i></span>`).join('')}</button>`;const t=d.t[0];return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(hrs(d))}h</i></button>`}
   if(SA[d.e])return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${SC[d.e]}"><span>${SA[d.e]}</span></button>`;
   return `<button class="qc qe${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
  const H=window.innerHeight,avail=H-120-Math.min(.22*H,Math.ceil(Object.keys(obs).length/2)*20),rh=Math.max(20,Math.min(54,Math.floor(avail/Math.max(1,ppl.length))-2)),fs=rh<26?9:rh<34?10.5:12;
@@ -5848,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=87;
+window.APPV=88;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6200,5 +6200,18 @@ button{min-height:40px}
 .grid td.tdy .cell{outline:3.5px solid #171a20!important;outline-offset:1px;box-shadow:0 0 0 2px #e31937,0 8px 20px rgba(227,25,55,.55)!important}
 .grid thead th.tdy::before{background:linear-gradient(160deg,#ff2e4d,#e31937 55%,#7d0a20)!important;box-shadow:inset 0 0 0 3.5px #171a20,0 8px 22px rgba(227,25,55,.65)!important}
 #qv .qc.tod{outline:3.5px solid #171a20;box-shadow:inset 0 0 0 2.5px #e31937}
+
+/* Casilla partida: dos o más obras el mismo día */
+#sgr .cell.oc.split{padding:0!important;gap:0;justify-content:stretch;align-items:stretch;background:none!important;box-shadow:none!important;overflow:hidden}
+#sgr .cell.oc.split .half{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;padding:1px 2px;background:hsl(var(--h) 46% 91%);color:hsl(var(--h) 48% 26%);box-shadow:inset 0 3px 0 hsl(var(--h) 52% 52%)}
+#sgr .cell.oc.split .half+.half{border-top:2px solid #fff}
+#sgr .cell.oc.split .half b{font-size:12px;line-height:1.05}
+#sgr .cell.oc.split .half .ck{line-height:1.05}
+.gw.wide #sgr .cell.oc.split .half b{font-size:14px}
+#qv .qc.split{padding:0;gap:0;justify-content:stretch;align-items:stretch;background:none}
+#qv .qc.split .half{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;padding:0 2px}
+#qv .qc.split .half+.half{border-top:1.5px solid #fff}
+#qv .qc.split .half span{font-size:calc(var(--fs) - 1px)}
+#qv .qc.split .half i{font-size:calc(var(--fs) - 2px)}
 </style>
 </body></html>
