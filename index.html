@@ -5848,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=86;
+window.APPV=87;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6191,5 +6191,14 @@ button{min-height:40px}
 /* Cuadrante automático */
 .aqt th.tdy{background:#ffe9ec;color:#8f0f24;box-shadow:inset 0 -3px 0 #e31937}
 .aqt td.tdy{background:rgba(227,25,55,.10);box-shadow:inset 2px 0 0 #e31937,inset -2px 0 0 #e31937}
+
+/* Hoy aún más enérgico (Iván) */
+.days button.tod{background:linear-gradient(160deg,#ff2e4d,#e31937 60%,#a30d27)!important;color:#fff!important;box-shadow:inset 0 0 0 3.5px #171a20,0 8px 22px rgba(227,25,55,.65)!important}
+.days button.tod b,.days button.tod i{color:#fff!important}
+.days button.tod .hoyB{background:#171a20;font-size:10px;padding:4px 7px}
+#sgr .grid td.tdy{background:rgba(227,25,55,.28)!important;box-shadow:inset 3.5px 0 0 #171a20,inset -3.5px 0 0 #171a20!important}
+.grid td.tdy .cell{outline:3.5px solid #171a20!important;outline-offset:1px;box-shadow:0 0 0 2px #e31937,0 8px 20px rgba(227,25,55,.55)!important}
+.grid thead th.tdy::before{background:linear-gradient(160deg,#ff2e4d,#e31937 55%,#7d0a20)!important;box-shadow:inset 0 0 0 3.5px #171a20,0 8px 22px rgba(227,25,55,.65)!important}
+#qv .qc.tod{outline:3.5px solid #171a20;box-shadow:inset 0 0 0 2.5px #e31937}
 </style>
 </body></html>
