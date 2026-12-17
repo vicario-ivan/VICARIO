@@ -1134,7 +1134,7 @@ function rSe(){const{P:Pp,O,T}=tots();
  $('#hidE').classList.toggle('on',hideE);
  rWsel();const ppl=visP().filter(n=>!hideE||get(wk,n).some(d=>d.e!=='Sin asignar'));const weN=ppl.reduce((s,n)=>s+[5,6].filter(i=>get(wk,n)[i].e!=='Sin asignar').length,0),DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4];$('#weT').classList.toggle('on',!!M.we);$('#weT').textContent=(M.we?'Ocultar':'Ver')+' sáb y dom'+(weN?' · '+weN:'');try{$('#sgr').parentNode.classList.toggle('wide',!!M.wide)}catch{}
  const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>`<th${add(wk,i)===today?' class="tdy" aria-label="Hoy"':''}>${DL[i]}<small>${+add(wk,i).slice(8)}</small>${add(wk,i)===today?'<u class="hoyB">HOY</u>':''}</th>`).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
-  if(d.e==='Trabajo'&&d.t.length){const nm=t=>M.wide?(parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—':(window.obKey?obKey(t.o):short(t.o));if(d.t.length>1)c=`<button class="cell oc split" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>{const k=nm(t);return `<span class="half" style="--h:${WH[t.o]??hue(t.o)}"><span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span><b>${fmt(+t.n||0)}</b></span>`}).join('')}</button>`;else{const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc(nm(t))}</span>`;const k=nm(t);return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}}
+  if(d.e==='Trabajo'&&d.t.length){const nm=t=>M.wide?(parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—':(window.obKey?obKey(t.o):short(t.o));if(d.t.length>1)c=`<button class="cell oc split n${Math.min(4,d.t.length)}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>{const k=nm(t);return `<span class="half" style="--h:${WH[t.o]??hue(t.o)}"><span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span><b>${fmt(+t.n||0)}<small>h</small></b></span>`}).join('')}</button>`;else{const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc(nm(t))}</span>`;const k=nm(t);return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}}
   else if(SA[d.e])c=`<button class="cell st" style="--c:${SC[d.e]}" data-n="${esc(n)}" data-i="${i}">${SA[d.e]}</button>`;
   else c=`<button class="cell em" data-n="${esc(n)}" data-i="${i}">+</button>`;return `<td${add(wk,i)===today?' class="tdy"':''}>${c}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin asignaciones esta semana.</div>';
  const oe=Object.entries(O).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...oe.map(x=>x[1].n));
@@ -4741,12 +4741,12 @@ window.quickView=function(){const DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4],ppl=visP()
  let el=document.getElementById('qv');if(!el){el=document.createElement('div');el.id='qv';document.body.appendChild(el)}
  const obs={};const col=o=>`hsl(${WH[o]??hue(o)} 62% 46%)`;
  const rows=ppl.map(n=>{const r=get(wk,n);return `<div class="qn" data-fic="${esc(n)}"><span class="owav sm" style="--h:${hue(n)};width:calc(var(--fs) + 9px);height:calc(var(--fs) + 9px);font-size:calc(var(--fs) - 2px);flex:none">${esc(ini(n))}</span>${esc(n)}<em>${Pp[n]?fmt(Pp[n].n):''}</em></div>`+DI.map(i=>{const d=r[i];
-  if(d.e==='Trabajo'&&d.t.length){d.t.forEach(x=>obs[x.o]=1);if(d.t.length>1)return `<button class="qc split${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}">${d.t.map(t=>`<span class="half" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(+t.n||0)}h</i></span>`).join('')}</button>`;const t=d.t[0];return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}"><span>${esc(nm(t.o)||'—')}</span><i>${fmt(hrs(d))}h</i></button>`}
+  if(d.e==='Trabajo'&&d.t.length){d.t.forEach(x=>obs[x.o]=1);const ky=o=>window.obKey?obKey(o):nm(o);if(d.t.length>1)return `<button class="qc split n${Math.min(4,d.t.length)}${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t.o)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>`<span class="half" style="background:${col(t.o)}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(+t.n||0)}h</i></span>`).join('')}</button>`;const t=d.t[0];return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}" aria-label="${esc(nm(t.o)+' '+fmt(hrs(d))+' h')}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(hrs(d))}h</i></button>`}
   if(SA[d.e])return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${SC[d.e]}"><span>${SA[d.e]}</span></button>`;
   return `<button class="qc qe${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
  const H=window.innerHeight,avail=H-120-Math.min(.22*H,Math.ceil(Object.keys(obs).length/2)*20),rh=Math.max(20,Math.min(54,Math.floor(avail/Math.max(1,ppl.length))-2)),fs=rh<26?9:rh<34?10.5:12;
  el.innerHTML=`<div class="qh"><b>Semana ${isoWeek(wk)} <small>${lab(wk)} – ${lab(add(wk,DI.length-1))}</small></b><button data-q="we">${M.we?'L–V':'+ S/D'}</button><button data-q="x">Cerrar</button></div>
- <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,1.25fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd${add(wk,i)===today?' tod':''}">${DL[i]} ${+add(wk,i).slice(8)}${add(wk,i)===today?' · HOY':''}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
+ <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,1.05fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd${add(wk,i)===today?' tod':''}">${DL[i]} ${+add(wk,i).slice(8)}${add(wk,i)===today?' · HOY':''}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
  <div class="ql">${Object.keys(obs).filter(Boolean).sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(o=>`<span><i style="background:${col(o)}"></i>${esc(nm(o))}</span>`).join('')}</div>`;
  el.onclick=ev=>{const q=ev.target.closest('[data-q]');if(q){if(q.dataset.q==='x'){el.remove();return}M.we=!M.we;sm();rSe();return quickView()}
   const b=ev.target.closest('[data-i]');if(b){edit(b.dataset.n,+b.dataset.i);const re=()=>{if(dlg.open)return setTimeout(re,300);if(document.getElementById('qv'))quickView()};setTimeout(re,400)}};
@@ -5848,7 +5848,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=88;
+window.APPV=89;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6213,5 +6213,42 @@ button{min-height:40px}
 #qv .qc.split .half+.half{border-top:1.5px solid #fff}
 #qv .qc.split .half span{font-size:calc(var(--fs) - 1px)}
 #qv .qc.split .half i{font-size:calc(var(--fs) - 2px)}
+
+/* Pulido cuadrante: casilla partida y Toda la semana nítidos en móvil · 17/12/2026 (sin publicar) */
+/* Nombres de obra: que envuelvan en 2 líneas en vez de encoger a 6px o cortarse */
+#sgr .cell.oc span.ck{white-space:normal!important;overflow:hidden!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:anywhere;line-height:1.12;letter-spacing:0}
+#sgr .cell.oc span.ck.c5{font-size:10.5px}#sgr .cell.oc span.ck.c6{font-size:10px}#sgr .cell.oc span.ck.c7{font-size:9.5px}
+#sgr .cell.oc span.ck.c8,#sgr .cell.oc span.ck.c9{font-size:9px}
+.gw.wide #sgr .cell.oc span.ck{font-size:12px}
+.gw.wide #sgr .cell.oc span:not(.ck){-webkit-line-clamp:3}
+/* Casilla partida rejilla: más alta, mitades separadas con línea clara, horas en pastilla */
+#sgr .cell.oc.split{height:96px;border-radius:14px;gap:3px;background:#fff!important}
+#sgr .cell.oc.split.n3{height:112px}#sgr .cell.oc.split.n4{height:124px}
+#sgr .cell.oc.split .half{border-radius:11px;padding:3px 2px;gap:2px;background:hsl(var(--h) 52% 89%);box-shadow:inset 0 4px 0 hsl(var(--h) 58% 48%),inset 0 0 0 1px hsl(var(--h) 45% 78%)}
+#sgr .cell.oc.split .half+.half{border-top:0}
+#sgr .cell.oc.split .half .ck{font-weight:800;color:hsl(var(--h) 55% 22%)}
+#sgr .cell.oc.split .half b{font-size:15px;line-height:1;font-weight:800;background:rgba(255,255,255,.72);border-radius:999px;padding:2px 7px;color:hsl(var(--h) 55% 20%)}
+#sgr .cell.oc.split .half b small{font-size:10px;font-weight:700;margin-left:1px}
+#sgr .cell.oc.split.n3 .half b,#sgr .cell.oc.split.n4 .half b{font-size:13px;padding:1px 6px}
+.gw.wide #sgr .cell.oc.split{height:96px}
+.gw.wide #sgr .cell.oc.split .half .ck{font-size:12.5px}
+/* Hoy: fuerte en cabecera, sin tapar las casillas vecinas ni las mitades */
+#sgr .grid td.tdy{background:rgba(227,25,55,.13)!important;box-shadow:inset 3px 0 0 #e31937,inset -3px 0 0 #e31937!important}
+.grid td.tdy .cell{outline:3px solid #171a20!important;outline-offset:0;box-shadow:0 0 0 1.5px #e31937!important}
+#qv .qc.tod{outline:3px solid #171a20;outline-offset:-3px;box-shadow:inset 0 0 0 5px #e31937}
+/* Toda la semana: una línea por mitad (nombre corto + horas), nada apilado ni cortado */
+#qv .qg{gap:3px}
+#qv .qc{border-radius:7px;line-height:1.1}
+#qv .qc span{letter-spacing:-.01em}
+#qv .qc i{font-weight:800;opacity:1;background:rgba(255,255,255,.22);border-radius:999px;padding:1px 5px;margin-top:1px}
+#qv .qc.split{gap:2px;background:#fff!important;border-radius:7px}
+#qv .qc.split .half{flex-direction:row;gap:3px;padding:0 3px;border-radius:5px}
+#qv .qc.split .half+.half{border-top:0}
+#qv .qc.split .half span{font-size:calc(var(--fs) - 1.5px);font-weight:800;min-width:0}
+#qv .qc.split .half i{font-size:calc(var(--fs) - 1px);margin-top:0;padding:0 4px;flex:none}
+#qv .qc.split.n3 .half span,#qv .qc.split.n4 .half span{font-size:calc(var(--fs) - 1.5px)}
+#qv .qn{padding-right:2px}
+#qv .ql{font-size:12px;gap:5px 12px}
+@media(max-width:430px){#qv{padding-left:4px;padding-right:4px}#qv .qg{gap:2px}}
 </style>
 </body></html>
