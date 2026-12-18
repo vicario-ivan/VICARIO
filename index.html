@@ -940,9 +940,10 @@ const EI=k=>`<div class="emi">${IC[k]}</div>`;
 $$('[data-ic]').forEach(e=>{e.outerHTML=IC[e.dataset.ic]});
 
 /* ---------- datos ---------- */
-const ST=['Trabajo','Sin asignar','Vacaciones','Baja','Festivo','Permiso'];
-const SC={'Trabajo':'#34c759','Sin asignar':'#8a9a95','Vacaciones':'#007aff','Baja':'#ff3b30','Festivo':'#af52de','Permiso':'#ff9500'};
-const SA={'Vacaciones':'VAC','Baja':'BAJA','Festivo':'FEST','Permiso':'PERM'};
+const ST=['Trabajo','Sin asignar','Vacaciones','Baja','Festivo','Permiso','Médico','Fiesta'];
+const EX=['Médico','Festivo','Fiesta','Vacaciones','Baja','Permiso'];const exOf=d=>d&&EX.includes(d.a)?d.a:'';
+const SC={'Trabajo':'#34c759','Sin asignar':'#8a9a95','Vacaciones':'#007aff','Baja':'#ff3b30','Festivo':'#af52de','Permiso':'#ff9500','Médico':'#00a6a6','Fiesta':'#ff2d95'};
+const SA={'Vacaciones':'VAC','Baja':'BAJA','Festivo':'FEST','Permiso':'PERM','Médico':'MED','Fiesta':'FIESTA'};
 const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],DL=['L','M','X','J','V','S','D'],defH=i=>i===4?7:8,K=['n','tr','x'];
 let S=load('sc-equipo',null)||{personas:[],obras:[],sem:{}};
 S.personas??=[];S.obras??=[];S.sem??={};
@@ -1024,7 +1025,7 @@ function rEq(){const VP=visP();rWsel();
  const q=$('#q').value.trim().toLowerCase();
  const L=VP.filter(n=>{if(q&&!n.toLowerCase().includes(q))return false;const e=dayInfo(n,di).e;return filt==='all'||(filt==='work'&&e==='Trabajo')||(filt==='un'&&e==='Sin asignar')||(filt==='abs'&&!['Trabajo','Sin asignar'].includes(e))});
  $('#pl').innerHTML=L.length?L.map(n=>{const d=dayInfo(n,di),hh=hrs(d),on=sel?.has(n);
-  const sub=d.e==='Trabajo'?`<small>${esc(d.t.map(t=>t.o||'(sin obra)').join(' + '))}</small>`:d.e==='Sin asignar'?(di>=5?`<small class="rest">Descanso</small>`:`<small class="un">+ Asignar</small>`):`<small><span class="tag" style="--c:${SC[d.e]}">${d.e}</span></small>`;
+  const sub=d.e==='Trabajo'?`<small>${esc(d.t.map(t=>t.o||'(sin obra)').join(' + ')+(exOf(d)?' + '+exOf(d):''))}</small>`:d.e==='Sin asignar'?(di>=5?`<small class="rest">Descanso</small>`:`<small class="un">+ Asignar</small>`):`<small><span class="tag" style="--c:${SC[d.e]}">${d.e}</span></small>`;
   return `<button class="pc${on?' sel':''}" style="--c:${SC[d.e]}" data-n="${esc(n)}">${sel?`<span class="ck">${on?IC.chk:''}</span>`:`<span class="av" style="--h:${hue(n)}">${esc(ini(n))}</span>`}<span class="pi"><b>${esc(n)}</b>${sub}</span><span class="ph">${hh?fmt(hh)+' h':''}</span></button>`}).join(''):`<div class="empty">${S.personas.length?'Nadie coincide con el filtro.':'Añade operarios en Ajustes.'}</div>`;
  $('#eqa').innerHTML=sel?'':`<button class="b" id="sbt">${IC.sel}Seleccionar</button><button class="b" id="cpd">${IC.copy}Copiar ${di?'día ant.':'vie. ant.'}</button><button class="b" id="sh">${IC.share}Compartir</button><button class="b" id="aus">${IC.cal}Ausencias</button>`;
  const bk=M.bk?(D(today)-D(M.bk))/864e5:999;
@@ -1045,7 +1046,7 @@ $('#eqa').onclick=e=>{const id=e.target.closest('button')?.id;
 $('#selx').onclick=()=>{sel=null;rEq()};
 $('#selall').onclick=()=>{visP().forEach(n=>{if(dayInfo(n,di).e==='Sin asignar')sel.add(n)});rEq()};
 $('#selgo').onclick=()=>{if(!sel.size)return toast('Selecciona al menos un operario');bulk()};
-function shareDay(){const L=S.personas.map(n=>{const d=dayInfo(n,di);return d.e==='Trabajo'?'• '+n+': '+d.t.map(t=>t.o+' ('+fmt(t.n)+' h)').join(' + '):d.e==='Sin asignar'?null:'• '+n+': '+d.e}).filter(Boolean);
+function shareDay(){const L=S.personas.map(n=>{const d=dayInfo(n,di);return d.e==='Trabajo'?'• '+n+': '+d.t.map(t=>t.o+' ('+fmt(t.n)+' h)').join(' + ')+(exOf(d)?' + '+exOf(d):''):d.e==='Sin asignar'?null:'• '+n+': '+d.e}).filter(Boolean);
  shareText('📋 '+DN[di]+' '+lab(add(wk,di))+'\n'+(L.join('\n')||'Sin asignaciones'))}
 
 /* ---------- hojas (diálogos) ---------- */
@@ -1078,33 +1079,34 @@ function cf(msg,ok='Sí, seguir'){return new Promise(res=>{const d=$('#ask');d.i
 function edit(n,i){
  let d=structuredClone(get(wk,n)[i]);const dflt=()=>({o:'',n:defH(i),tr:0,x:0});
  if(d.e==='Sin asignar')d.e='Trabajo';if(d.e==='Trabajo'&&!d.t.length)d.t=[dflt()];
- const collect=()=>{const f=dlg.querySelector('form');if(d.e==='Trabajo')d.t=[...f.querySelectorAll('.tr')].map(r=>({o:r.querySelector('[name=o]').value.trim(),n:+r.querySelector('[name=n]').value||0,tr:+r.querySelector('[name=tr]').value||0,x:+r.querySelector('[name=x]').value||0}))};
+ const collect=()=>{const f=dlg.querySelector('form');const ex=f.querySelector('[data-ex].on');if(ex)d.a=ex.dataset.ex||undefined;if(d.e==='Trabajo')d.t=[...f.querySelectorAll('.tr')].map(r=>({o:r.querySelector('[name=o]').value.trim(),n:+r.querySelector('[name=n]').value||0,tr:+r.querySelector('[name=tr]').value||0,x:+r.querySelector('[name=x]').value||0}))};
  const upd=()=>{const f=dlg.querySelector('form'),s=[...f.querySelectorAll('.tr input[type=number]')].reduce((a,x)=>a+(+x.value||0),0);const el=f.querySelector('.ht');if(el)el.innerHTML='Total del día: <b>'+fmt(s)+' h</b>'};
  const draw=()=>{dlg.innerHTML=`<form class="in">${shd(esc(n),DN[i]+' '+lab(add(wk,i)))}${segH(d.e)}`
- +(d.e==='Trabajo'?d.t.map((t,k)=>`<fieldset class="tr">${d.t.length>1?`<button type="button" class="x" data-del="${k}" aria-label="Quitar">${IC.x}</button>`:''}<label>Obra<input name="o" required maxlength="150" autocomplete="off" autocorrect="off" autocapitalize="sentences" value="${esc(t.o)}" placeholder="Escribe o elige una obra"></label><div class="sug"></div><div class="r3">${stp('n','Trabajo h',t.n)}${stp('tr','Transp. h',t.tr)}${stp('x','Extra h',t.x)}</div></fieldset>`).join('')+'<div class="row"><button type="button" class="gh" id="ad">+ Otra obra este día</button><span class="f1 ht"></span></div>':'')
+ +(d.e==='Trabajo'?d.t.map((t,k)=>`<fieldset class="tr">${d.t.length>1?`<button type="button" class="x" data-del="${k}" aria-label="Quitar">${IC.x}</button>`:''}<label>Obra<input name="o" required maxlength="150" autocomplete="off" autocorrect="off" autocapitalize="sentences" value="${esc(t.o)}" placeholder="Escribe o elige una obra"></label><div class="sug"></div><div class="r3">${stp('n','Trabajo h',t.n)}${stp('tr','Transp. h',t.tr)}${stp('x','Extra h',t.x)}</div></fieldset>`).join('')+'<div class="row"><button type="button" class="gh" id="ad">+ Otra obra este día</button><span class="f1 ht"></span></div><label style="margin-top:14px">Y además este día (opcional)</label><div class="seg" style="margin-top:4px"><button type="button" class="chip'+(!exOf(d)?' on':'')+'" data-ex="">Nada</button>'+EX.map(x=>'<button type="button" class="chip'+(exOf(d)===x?' on':'')+'" data-ex="'+x+'" style="--c:'+SC[x]+'">'+x+'</button>').join('')+'</div>':'')
  +`<label style="margin-top:16px">Repetir también en</label>${daysH([])}<div class="bt"><button type="button" class="b cx">Cancelar</button><button class="pri">Guardar</button></div></form>`;
  dlg.querySelectorAll('[name=dd]').forEach(c=>{if(+c.value===i){c.disabled=true;c.parentNode.style.opacity=.35}});upd()};
  dlg.oninput=upd;dlg.onchange=null;
- dlg.onclick=ev=>{if(ev.target===dlg)return;if(stepClick(ev)||sugClick(ev))return;const st=ev.target.closest('[data-st]'),dl=ev.target.closest('[data-del]'),id=ev.target.closest('button')?.id;
-  if(st){collect();d.e=st.dataset.st;if(d.e==='Trabajo'&&!d.t.length)d.t=[dflt()];if(d.e!=='Trabajo')d.t=[];draw()}
+ dlg.onclick=ev=>{if(ev.target===dlg)return;if(stepClick(ev)||sugClick(ev))return;const st=ev.target.closest('[data-st]'),dl=ev.target.closest('[data-del]'),exb=ev.target.closest('[data-ex]'),id=ev.target.closest('button')?.id;
+  if(exb){collect();d.a=exb.dataset.ex||undefined;draw()}
+  else if(st){collect();d.e=st.dataset.st;if(d.e==='Trabajo'&&!d.t.length)d.t=[dflt()];if(d.e!=='Trabajo'){d.t=[];d.a=undefined}draw()}
   else if(dl){collect();d.t.splice(+dl.dataset.del,1);draw()}
   else if(id==='ad'){collect();d.t.push({...dflt(),n:0});draw()}
   else if(ev.target.closest('.cx'))dlg.close()};
- dlg.onsubmit=ev=>{ev.preventDefault();collect();if(d.e==='Trabajo'&&d.t.reduce((s,t)=>s+t.n+t.tr+t.x,0)>24)return toast('Más de 24 h en un día: revisa las horas');if(d.e!=='Trabajo')d.t=[];
+ dlg.onsubmit=ev=>{ev.preventDefault();collect();if(d.e==='Trabajo'&&d.t.reduce((s,t)=>s+t.n+t.tr+t.x,0)>24)return toast('Más de 24 h en un día: revisa las horas');if(d.e!=='Trabajo'){d.t=[];d.a=undefined}if(!exOf(d))delete d.a;
   const cp=[...dlg.querySelectorAll('[name=dd]:checked')].map(c=>+c.value);for(const j of new Set([i,...cp])){const c=structuredClone(d);c.t.forEach(t=>{if(t.n===defH(i))t.n=defH(j)});row(wk,n)[j]=c}save();dlg.close();render();if(cp.length)toast('Guardado en '+(cp.length+1)+' días')};
  draw();dlg.scrollTop=0;if(!dlg.open)dlg.showModal()}
 
 function bulk(){
- const names=[...sel];let v={e:'Trabajo',o:'',n:defH(di),tr:0,x:0,dd:[di]};
- const collect=()=>{const f=dlg.querySelector('form');v.dd=[...f.querySelectorAll('[name=dd]:checked')].map(c=>+c.value);if(f.elements.o){v.o=f.elements.o.value.trim();for(const k of K)v[k]=+f.elements[k].value||0}};
+ const names=[...sel];let v={e:'Trabajo',o:'',n:defH(di),tr:0,x:0,dd:[di],a:''};
+ const collect=()=>{const f=dlg.querySelector('form');const ex=f.querySelector('[data-ex].on');if(ex)v.a=ex.dataset.ex;v.dd=[...f.querySelectorAll('[name=dd]:checked')].map(c=>+c.value);if(f.elements.o){v.o=f.elements.o.value.trim();for(const k of K)v[k]=+f.elements[k].value||0}};
  const draw=()=>{dlg.innerHTML=`<form class="in">${shd('Asignar a '+names.length,'','Asignar')}<small>${esc(names.join(', '))}</small>${segH(v.e)}`
- +(v.e==='Trabajo'?`<label>Obra<input name="o" required maxlength="150" autocomplete="off" autocorrect="off" autocapitalize="sentences" value="${esc(v.o)}" placeholder="Escribe o elige una obra"></label><div class="sug"></div><div class="r3">${stp('n','Trabajo h',v.n)}${stp('tr','Transp. h',v.tr)}${stp('x','Extra h',v.x)}</div>`:'')
+ +(v.e==='Trabajo'?`<label>Obra<input name="o" required maxlength="150" autocomplete="off" autocorrect="off" autocapitalize="sentences" value="${esc(v.o)}" placeholder="Escribe o elige una obra"></label><div class="sug"></div><div class="r3">${stp('n','Trabajo h',v.n)}${stp('tr','Transp. h',v.tr)}${stp('x','Extra h',v.x)}</div><label style="margin-top:12px">Y además ese día (opcional)</label><div class="seg" style="margin-top:4px"><button type="button" class="chip${!v.a?' on':''}" data-ex="">Nada</button>${EX.map(x=>`<button type="button" class="chip${v.a===x?' on':''}" data-ex="${x}" style="--c:${SC[x]}">${x}</button>`).join('')}</div>`:'')
  +`<label>Días</label>${daysH(v.dd)}<p><small>Se sustituye lo que tuvieran esos días.</small></p><div class="bt"><button type="button" class="b cx">Cancelar</button><button class="pri">Asignar</button></div></form>`};
  dlg.oninput=null;dlg.onchange=null;
- dlg.onclick=ev=>{if(ev.target===dlg)return;if(stepClick(ev)||sugClick(ev))return;const st=ev.target.closest('[data-st]');if(st){collect();v.e=st.dataset.st;draw()}else if(ev.target.closest('.cx'))dlg.close()};
+ dlg.onclick=ev=>{if(ev.target===dlg)return;if(stepClick(ev)||sugClick(ev))return;const st=ev.target.closest('[data-st]'),exb=ev.target.closest('[data-ex]');if(exb){collect();v.a=exb.dataset.ex;draw()}else if(st){collect();v.e=st.dataset.st;draw()}else if(ev.target.closest('.cx'))dlg.close()};
  dlg.onsubmit=ev=>{ev.preventDefault();collect();const dd=[...dlg.querySelectorAll('[name=dd]:checked')].map(c=>+c.value);if(!dd.length)return toast('Elige al menos un día');
   if(v.e==='Trabajo'&&v.n+v.tr+v.x>24)return toast('Más de 24 h en un día');
-  const val=v.e==='Trabajo'?{e:'Trabajo',t:[{o:v.o,n:v.n,tr:v.tr,x:v.x}]}:{e:v.e,t:[]};
+  const val=v.e==='Trabajo'?{e:'Trabajo',t:[{o:v.o,n:v.n,tr:v.tr,x:v.x}],...(v.a?{a:v.a}:{})}:{e:v.e,t:[]};
   for(const n of names)for(const j of dd){const c=structuredClone(val);c.t.forEach(t=>{if(t.n===defH(di))t.n=defH(j)});row(wk,n)[j]=c}save();sel=null;dlg.close();render();toast('Asignado: '+names.length+' × '+dd.length+' día'+(dd.length==1?'':'s'))};
  draw();dlg.showModal()}
 
@@ -1134,7 +1136,7 @@ function rSe(){const{P:Pp,O,T}=tots();
  $('#hidE').classList.toggle('on',hideE);
  rWsel();const ppl=visP().filter(n=>!hideE||get(wk,n).some(d=>d.e!=='Sin asignar'));const weN=ppl.reduce((s,n)=>s+[5,6].filter(i=>get(wk,n)[i].e!=='Sin asignar').length,0),DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4];$('#weT').classList.toggle('on',!!M.we);$('#weT').textContent=(M.we?'Ocultar':'Ver')+' sáb y dom'+(weN?' · '+weN:'');try{$('#sgr').parentNode.classList.toggle('wide',!!M.wide)}catch{}
  const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>`<th${add(wk,i)===today?' class="tdy" aria-label="Hoy"':''}>${DL[i]}<small>${+add(wk,i).slice(8)}</small>${add(wk,i)===today?'<u class="hoyB">HOY</u>':''}</th>`).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
-  if(d.e==='Trabajo'&&d.t.length){const nm=t=>M.wide?(parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—':(window.obKey?obKey(t.o):short(t.o));if(d.t.length>1)c=`<button class="cell oc split n${Math.min(4,d.t.length)}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>{const k=nm(t);return `<span class="half" style="--h:${WH[t.o]??hue(t.o)}"><span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span><b>${fmt(+t.n||0)}<small>h</small></b></span>`}).join('')}</button>`;else{const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc(nm(t))}</span>`;const k=nm(t);return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}}
+  if(d.e==='Trabajo'&&d.t.length){const nm=t=>M.wide?(parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—':(window.obKey?obKey(t.o):short(t.o));const np=d.t.length+(exOf(d)?1:0);if(np>1)c=`<button class="cell oc split n${Math.min(4,np)}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t)+' '+fmt(+t.n||0)+' h').join(', ')+(exOf(d)?', '+exOf(d):''))}">${d.t.map(t=>{const k=nm(t);return `<span class="half" style="--h:${WH[t.o]??hue(t.o)}"><span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span><b>${fmt(+t.n||0)}<small>h</small></b></span>`}).join('')}${exOf(d)?`<span class="half ex" style="--c:${SC[exOf(d)]}"><span class="ck">${esc(exOf(d).toUpperCase())}</span></span>`:''}</button>`;else{const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc(nm(t))}</span>`;const k=nm(t);return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}}
   else if(SA[d.e])c=`<button class="cell st" style="--c:${SC[d.e]}" data-n="${esc(n)}" data-i="${i}">${SA[d.e]}</button>`;
   else c=`<button class="cell em" data-n="${esc(n)}" data-i="${i}">+</button>`;return `<td${add(wk,i)===today?' class="tdy"':''}>${c}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin asignaciones esta semana.</div>';
  const oe=Object.entries(O).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...oe.map(x=>x[1].n));
@@ -1150,7 +1152,7 @@ $('#shw').onclick=()=>{(X.cie[wk]??={}).sent=true;sx();if(tab==='se')rCierre();c
  shareText('📊 Semana '+isoWeek(wk)+' ('+lab(wk)+' – '+lab(add(wk,6))+')\n'+(L.join('\n')||'Sin horas')+'\n\nTotal: '+fmt(T.n)+' h trabajo · '+fmt(T.tr)+' h transporte · '+fmt(T.x)+' h extra')};
 
 /* ---------- CUADRANTE PARA EL OTRO ENCARGADO (imagen tipo hoja de cálculo) ---------- */
-function cuadCanvas(ppl){const W0=118,WD=130,WT=58,RH=42,HH=40,TH=44,s=2,W=W0+WD*7+WT;const OH={};ppl.forEach(p=>get(wk,p).forEach(d=>{if(d.e==='Trabajo')d.t.forEach(t=>{OH[t.o]=(OH[t.o]||0)+(+t.n||0)})}));const BH=22,RHs=ppl.map(p=>Math.max(RH,Math.max(0,...get(wk,p).map(d=>d.e==='Trabajo'?d.t.length:0))*BH+2)),RY=[];{let a=TH+HH;RHs.forEach(h=>{RY.push(a);a+=h})}const RHT=RHs.reduce((a,b)=>a+b,0);const OL=Object.entries(OH).sort((a,b)=>b[1]-a[1]),LC=3,LW=(W-20)/LC,LR=24,LH=OL.length?40+Math.ceil(OL.length/LC)*LR:0,H=TH+HH+RHT+RH+8+LH;const WHc=wkHues(wk),obC=(o,l)=>'hsl('+(WHc[o]??hue(o))+',60%,'+l+'%)';
+function cuadCanvas(ppl){const W0=118,WD=130,WT=58,RH=42,HH=40,TH=44,s=2,W=W0+WD*7+WT;const OH={};ppl.forEach(p=>get(wk,p).forEach(d=>{if(d.e==='Trabajo')d.t.forEach(t=>{OH[t.o]=(OH[t.o]||0)+(+t.n||0)})}));const BH=22,RHs=ppl.map(p=>Math.max(RH,Math.max(0,...get(wk,p).map(d=>d.e==='Trabajo'?d.t.length+(exOf(d)?1:0):0))*BH+2)),RY=[];{let a=TH+HH;RHs.forEach(h=>{RY.push(a);a+=h})}const RHT=RHs.reduce((a,b)=>a+b,0);const OL=Object.entries(OH).sort((a,b)=>b[1]-a[1]),LC=3,LW=(W-20)/LC,LR=24,LH=OL.length?40+Math.ceil(OL.length/LC)*LR:0,H=TH+HH+RHT+RH+8+LH;const WHc=wkHues(wk),obC=(o,l)=>'hsl('+(WHc[o]??hue(o))+',60%,'+l+'%)';
  const c=document.createElement('canvas');c.width=W*s;c.height=H*s;const x=c.getContext('2d');x.scale(s,s);
  const FF='-apple-system,BlinkMacSystemFont,system-ui,sans-serif';
  const fit=(t,w)=>{t=String(t);if(x.measureText(t).width<=w)return t;while(t.length&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t+'…'};
@@ -1163,12 +1165,12 @@ function cuadCanvas(ppl){const W0=118,WD=130,WT=58,RH=42,HH=40,TH=44,s=2,W=W0+WD
  ppl.forEach((p,k)=>{const y=RY[k],rh=RHs[k],r=get(wk,p);if(k%2){x.fillStyle='#f5f8f7';x.fillRect(0,y,W,rh)}
   x.fillStyle='#14302b';x.font='600 13px '+FF;x.fillText(fit(p,W0-14),8,y+rh/2);let tp=0;
   r.forEach((d,i)=>{const cx=colX(i)+6,cw=WD-12;
-   if(d.e==='Trabajo'&&d.t.length){const h=hrs(d),tr=d.t.reduce((s,t)=>s+(+t.tr||0),0),ex=d.t.reduce((s,t)=>s+(+t.x||0),0);tp+=h;dayT[i]+=h;if(d.t.length===1){x.fillStyle=obC(d.t[0].o,87);x.fillRect(colX(i)+1,y+1,WD-1,rh-1);const ty=y+rh/2;
+   if(d.e==='Trabajo'&&d.t.length){const h=hrs(d),tr=d.t.reduce((s,t)=>s+(+t.tr||0),0),ex=d.t.reduce((s,t)=>s+(+t.x||0),0);tp+=h;dayT[i]+=h;if(d.t.length===1&&!exOf(d)){x.fillStyle=obC(d.t[0].o,87);x.fillRect(colX(i)+1,y+1,WD-1,rh-1);const ty=y+rh/2;
      x.fillStyle=obC(d.t[0].o,20);x.font='600 11.5px '+FF;x.fillText(fit(short(d.t[0].o)||'—',cw),cx,ty-8);
      x.fillStyle=obC(d.t[0].o,30);x.font='700 12px '+FF;x.fillText(fit(fmt(h)+' h'+(tr?' +'+fmt(tr)+' tr':'')+(ex?' +'+fmt(ex)+' ex':''),cw),cx,ty+8)}
-    else{const bh=(rh-1)/d.t.length;d.t.forEach((t,j)=>{const by=y+1+bh*j;x.fillStyle=obC(t.o,87);x.fillRect(colX(i)+1,by,WD-1,bh);if(j){x.fillStyle='#fff';x.fillRect(colX(i)+1,by,WD-1,1)}
+    else{const ns=d.t.length+(exOf(d)?1:0),bh=(rh-1)/ns;d.t.forEach((t,j)=>{const by=y+1+bh*j;x.fillStyle=obC(t.o,87);x.fillRect(colX(i)+1,by,WD-1,bh);if(j){x.fillStyle='#fff';x.fillRect(colX(i)+1,by,WD-1,1)}
       const ht=fmt(+t.n||0)+' h'+(+t.tr?' +'+fmt(+t.tr)+' tr':'');x.font='700 11.5px '+FF;const hw=x.measureText(ht).width;x.fillStyle=obC(t.o,30);x.textAlign='right';x.fillText(ht,cx+cw,by+bh/2);x.textAlign='left';
-      x.fillStyle=obC(t.o,20);x.font='600 11.5px '+FF;x.fillText(fit(short(t.o)||'—',cw-hw-4),cx,by+bh/2)})}}
+      x.fillStyle=obC(t.o,20);x.font='600 11.5px '+FF;x.fillText(fit(short(t.o)||'—',cw-hw-4),cx,by+bh/2)});if(exOf(d)){const by=y+1+bh*d.t.length;x.fillStyle=SC[exOf(d)];x.globalAlpha=.18;x.fillRect(colX(i)+1,by,WD-1,bh);x.globalAlpha=1;x.fillStyle='#fff';x.fillRect(colX(i)+1,by,WD-1,1);x.fillStyle=SC[exOf(d)];x.font='800 11.5px '+FF;x.fillText(exOf(d).toUpperCase(),cx,by+bh/2)}}}
    else if(d.e!=='Sin asignar'){x.fillStyle=SC[d.e]||'#555';x.font='700 12px '+FF;x.textAlign='center';x.fillText(d.e,colX(i)+WD/2,y+rh/2);x.textAlign='left'}});
   gt+=tp;x.fillStyle='#14302b';x.font='800 13px '+FF;x.textAlign='center';x.fillText(tp?fmt(tp):'',colX(7)+WT/2,y+rh/2);x.textAlign='left'});
  const yT=TH+HH+RHT;x.fillStyle='#dfe9e6';x.fillRect(0,yT,W,RH);x.fillStyle='#14302b';x.font='800 13px '+FF;x.fillText('Total',8,yT+RH/2);x.textAlign='center';dayT.forEach((v,i)=>x.fillText(v?fmt(v):'',colX(i)+WD/2,yT+RH/2));x.fillText(fmt(gt),colX(7)+WT/2,yT+RH/2);x.textAlign='left';
@@ -2064,7 +2066,7 @@ async function hrImport(){const out=$('#himp small'),say=t=>{if(out)out.textCont
  sx();render();toast(n+' herramientas cargadas del Drive')}
 
 /* ================= PRO: avisos, ausencias, fichas, pedidos, mes, PDF, foto herramientas ================= */
-const ABS=['Vacaciones','Baja','Permiso','Festivo'];
+const ABS=['Vacaciones','Baja','Permiso','Festivo','Médico','Fiesta'];
 const dLeft=s=>Math.round((D(s)-D(today))/864e5);
 /* --- fichas de operario --- */
 const ficDocs=p=>{const f=X.fic[p]||{},L=[];if(f.dniCad)L.push(['DNI/NIE',f.dniCad]);if(f.prlCad)L.push(['Curso PRL',f.prlCad]);if(f.recCad)L.push(['Reconocimiento médico',f.recCad]);for(const c of f.cur||[])if(c.cad)L.push([c.n||'Curso',c.cad]);return L};
@@ -4741,7 +4743,7 @@ window.quickView=function(){const DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4],ppl=visP()
  let el=document.getElementById('qv');if(!el){el=document.createElement('div');el.id='qv';document.body.appendChild(el)}
  const obs={};const col=o=>`hsl(${WH[o]??hue(o)} 62% 46%)`;
  const rows=ppl.map(n=>{const r=get(wk,n);return `<div class="qn" data-fic="${esc(n)}"><span class="owav sm" style="--h:${hue(n)};width:calc(var(--fs) + 9px);height:calc(var(--fs) + 9px);font-size:calc(var(--fs) - 2px);flex:none">${esc(ini(n))}</span>${esc(n)}<em>${Pp[n]?fmt(Pp[n].n):''}</em></div>`+DI.map(i=>{const d=r[i];
-  if(d.e==='Trabajo'&&d.t.length){d.t.forEach(x=>obs[x.o]=1);const ky=o=>window.obKey?obKey(o):nm(o);if(d.t.length>1)return `<button class="qc split n${Math.min(4,d.t.length)}${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t.o)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>`<span class="half" style="background:${col(t.o)}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(+t.n||0)}h</i></span>`).join('')}</button>`;const t=d.t[0];return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}" aria-label="${esc(nm(t.o)+' '+fmt(hrs(d))+' h')}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(hrs(d))}h</i></button>`}
+  if(d.e==='Trabajo'&&d.t.length){d.t.forEach(x=>obs[x.o]=1);const ky=o=>window.obKey?obKey(o):nm(o);const np=d.t.length+(exOf(d)?1:0);if(np>1)return `<button class="qc split n${Math.min(4,np)}${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t.o)+' '+fmt(+t.n||0)+' h').join(', '))}">${d.t.map(t=>`<span class="half" style="background:${col(t.o)}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(+t.n||0)}h</i></span>`).join('')}${exOf(d)?`<span class="half ex" style="background:${SC[exOf(d)]}"><span>${esc(SA[exOf(d)]||exOf(d))}</span></span>`:''}</button>`;const t=d.t[0];return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${col(t.o)}" aria-label="${esc(nm(t.o)+' '+fmt(hrs(d))+' h')}"><span>${esc(ky(t.o)||'—')}</span><i>${fmt(hrs(d))}h</i></button>`}
   if(SA[d.e])return `<button class="qc${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}" style="background:${SC[d.e]}"><span>${SA[d.e]}</span></button>`;
   return `<button class="qc qe${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
  const rh=38,fs=11;
@@ -5848,7 +5850,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=90;
+window.APPV=91;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6260,5 +6262,9 @@ button{min-height:40px}
 #qv .qc.split .half i{font-size:9.5px;padding:0 3px}
 #qv .qc.tod{outline:2.5px solid #171a20;outline-offset:-2.5px;box-shadow:inset 0 0 0 4px #e31937}
 #qv .qc.split.tod{box-shadow:none}
+/* Obra + médico/festivo/fiesta mismo día */
+#sgr .cell.oc.split .half.ex{background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);box-shadow:inset 0 4px 0 var(--c),inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,#fff)}
+#sgr .cell.oc.split .half.ex .ck{font-size:10px;font-weight:900;letter-spacing:.02em;color:var(--c)}
+#qv .qc.split .half.ex span{font-weight:900}
 </style>
 </body></html>
