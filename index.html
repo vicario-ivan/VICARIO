@@ -5858,7 +5858,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=92;
+window.APPV=93;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6302,4 +6302,53 @@ document.querySelectorAll('details').forEach(d=>{if(/historial|línea por línea
 clean();new MutationObserver(()=>clean()).observe(document.body,{childList:true,subtree:true});})();
 </script>
 </body></html>
+
+<!-- VICARIO v93: Hoy al abrir + buscador global + stock bajo visible -->
+<style>
+#v93search{position:fixed;right:16px;bottom:96px;z-index:60;width:52px;height:52px;border-radius:50%;border:0;background:#171a20;color:#fff;font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+#v93ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:none}
+#v93ov.on{display:block}
+#v93box{position:absolute;left:12px;right:12px;top:56px;background:var(--card,#fff);color:var(--tx,#111);border-radius:18px;padding:14px;max-height:78vh;overflow:auto}
+#v93q{width:100%;min-height:48px;font-size:17px;border-radius:12px;border:1.5px solid #c7c7cc;padding:10px 12px;box-sizing:border-box}
+.v93r{display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:12px 4px;border:0;border-bottom:1px solid rgba(0,0,0,.08);background:none;font:inherit;color:inherit}
+.v93r small{display:block;color:#8e8e93}
+.v93tag{flex:none;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:#eef;color:#334}
+#v93low{margin:10px 0;padding:12px 14px;border-radius:16px;background:#fff1f0;border:1.5px solid #ff3b30;color:#7a0c08;width:100%;text-align:left;font:inherit}
+#v93low b{color:#c81e12}
+</style>
+<button id="v93search" aria-label="Buscar obra, operario o material">⌕</button>
+<div id="v93ov" role="dialog" aria-label="Buscador global"><div id="v93box">
+<input id="v93q" type="search" placeholder="Buscar obra, operario o material…" autocomplete="off">
+<div id="v93res"></div></div></div>
+<script>
+(()=>{try{
+ /* 1) Abrir en Hoy */
+ if(typeof go==='function')go('ho');
+ /* 3) Stock bajo visible arriba de Hoy (mínimos del almacén) */
+ const lowBanner=()=>{try{const hoy=document.querySelector('#hoy');if(!hoy||document.querySelector('#v93low'))return;
+  const lw=(typeof lowList==='function'?lowList():[]).filter(m=>!m.ped);if(!lw.length)return;
+  const b=document.createElement('button');b.id='v93low';
+  b.innerHTML='<b>⚠ Stock bajo: '+lw.length+' artículo'+(lw.length==1?'':'s')+' a pedir</b><br><small>'+lw.slice(0,3).map(m=>esc(m.n)+' ('+fmt(m.st)+'/mín. '+fmt(m.min)+')').join(' · ')+(lw.length>3?' · y '+(lw.length-3)+' más':'')+' — toca para preparar el pedido</small>';
+  b.onclick=()=>{try{alSeg='ped'}catch{}go('al')};
+  hoy.prepend(b)}catch{}};
+ lowBanner();new MutationObserver(()=>lowBanner()).observe(document.body,{childList:true,subtree:true});
+ /* 4) Buscador global */
+ const ov=document.querySelector('#v93ov'),q=document.querySelector('#v93q'),res=document.querySelector('#v93res');
+ document.querySelector('#v93search').onclick=()=>{ov.classList.add('on');q.value='';res.innerHTML='';setTimeout(()=>q.focus(),50)};
+ ov.onclick=e=>{if(e.target===ov)ov.classList.remove('on')};
+ q.oninput=()=>{const s=norm(q.value.trim());if(s.length<2){res.innerHTML='';return}
+  const obras=(typeof allObras==='function'?allObras():[]).filter(o=>norm(o).includes(s)).slice(0,6);
+  const pers=(S.personas||[]).filter(n=>norm(n).includes(s)).slice(0,6);
+  const mats=(X.mat||[]).filter(m=>norm(m.n+' '+(m.ref||'')).includes(s)).slice(0,8);
+  res.innerHTML=
+   obras.map(o=>'<button class="v93r" data-v93="obra" data-v="'+esc(o)+'"><span class="v93tag">OBRA</span><span><b>'+esc(o)+'</b></span></button>').join('')+
+   pers.map(n=>'<button class="v93r" data-v93="per" data-v="'+esc(n)+'"><span class="v93tag">OPERARIO</span><span><b>'+esc(n)+'</b></span></button>').join('')+
+   mats.map(m=>'<button class="v93r" data-v93="mat" data-v="'+esc(m.n)+'"><span class="v93tag">MATERIAL</span><span><b>'+esc(m.n)+'</b><small>Quedan '+fmt(m.st)+' '+esc(m.u||'')+(m.min?' · mín. '+fmt(m.min):'')+'</small></span></button>').join('')+
+   ((!obras.length&&!pers.length&&!mats.length)?'<p style="padding:14px 4px">Nada con «'+esc(q.value)+'»</p>':'')};
+ res.onclick=e=>{const b=e.target.closest('[data-v93]');if(!b)return;ov.classList.remove('on');
+  if(b.dataset.v93==='obra')owOpen(b.dataset.v);
+  else if(b.dataset.v93==='per'){wk=curWk;di=(dow+6)%7;go('eq')}
+  else{try{alSeg='stock'}catch{}go('al');const aq=document.querySelector('#aq');if(aq){aq.value=b.dataset.v;aq.dispatchEvent(new Event('input',{bubbles:true}))}}};
+}catch(e){console.warn('v93',e)}})();
+</script>
 </body></html>
