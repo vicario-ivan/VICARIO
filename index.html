@@ -5858,7 +5858,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=96;
+window.APPV=97;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6379,4 +6379,42 @@ h1,h2{letter-spacing:-.02em}
 header.cmp #hlogo img{width:32px!important;height:32px!important}
 @media screen{body{padding-top:calc(108px + env(safe-area-inset-top))!important}body.wk{padding-top:calc(158px + env(safe-area-inset-top))!important}}
 #v93search{left:16px!important;right:auto!important;bottom:calc(98px + env(safe-area-inset-bottom))!important;width:52px!important;height:52px!important}
-</style></body></html>
+</style><style id="v97pro">
+/* v97 · cuadrante serio profesional (foto Iván 19/12): blanco, color solo acento, nombres enteros */
+#v93search{display:none!important}
+#hlogo{flex:none!important;margin:0 8px 0 0!important}
+#hlogo img{width:34px!important;height:34px!important;border-radius:9px;filter:none!important}
+header.cmp #hlogo img{width:30px!important;height:30px!important}
+@media screen{body{padding-top:calc(86px + env(safe-area-inset-top))!important}body.wk{padding-top:calc(136px + env(safe-area-inset-top))!important}}
+.grid{border-spacing:2px!important}
+.grid tbody th{background:#fff!important}
+.grid tbody tr:nth-child(even) th{background:#f8fafc!important}
+#sgr .cell{border-radius:7px!important;padding:4px 2px!important;min-height:56px}
+#sgr .cell.oc{background:#fff!important;background-image:none!important;color:#1f2937!important;border:1px solid #dfe3e8!important;box-shadow:inset 0 3px 0 hsl(var(--h) 52% 46%)!important;align-items:center!important;text-align:center!important}
+#sgr .cell.oc *{color:#1f2937!important;text-shadow:none!important}
+#sgr .cell.oc b{font-size:15px!important;font-weight:750!important}
+#sgr .cell.oc span.ck{display:block!important;width:100%!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:center!important;padding:0!important;box-sizing:border-box!important;font-weight:700!important;letter-spacing:-.3px!important}
+#sgr .cell.oc span.ck.c4{font-size:10px!important}#sgr .cell.oc span.ck.c5{font-size:9px!important}#sgr .cell.oc span.ck.c6{font-size:8px!important}#sgr .cell.oc span.ck.c7{font-size:7.2px!important}#sgr .cell.oc span.ck.c8{font-size:6.5px!important}#sgr .cell.oc span.ck.c9{font-size:6px!important}
+.gw.wide #sgr .cell.oc span.ck{font-size:10px!important}
+#sgr .cell.oc.split{padding:0!important;gap:0!important}
+#sgr .cell.oc.split .half{background:#fff!important;color:#1f2937!important;box-shadow:inset 3px 0 0 hsl(var(--h) 52% 46%)!important;padding:1px 2px!important;width:100%;box-sizing:border-box}
+#sgr .cell.oc.split .half+.half{border-top:1px solid #e5e7eb!important}
+#sgr .cell.oc.split .half.ex{box-shadow:inset 3px 0 0 var(--c)!important}
+#sgr .cell.st{background:#fff!important;color:#374151!important;border:1px solid #dfe3e8!important;box-shadow:inset 0 3px 0 var(--c)!important;font-weight:700}
+#sgr .cell.em{background:#fff!important;border:1px dashed #d1d5db!important;color:#9ca3af!important}
+#sgr td.tdy .cell{outline:2px solid #dc2626!important;outline-offset:-1px}
+#sgr td.fest .cell{box-shadow:inset 0 3px 0 #9333ea!important}
+.owav{background:#eef2f7!important;color:#334155!important;box-shadow:none!important;border:1px solid #e2e8f0!important}
+.ohb i{background:#94a3b8!important;box-shadow:none!important}
+#qv .qc,#qv .qc .half{background:#fff!important;color:#1f2937!important;border:1px solid #e5e7eb!important}
+#qv .qc span,#qv .qc i{color:#1f2937!important}
+</style>
+<script>
+(()=>{try{
+ const lg=document.querySelector('#hlogo'),hd=document.querySelector('header .hd');
+ if(lg&&hd&&lg.parentNode!==hd)hd.prepend(lg);
+ const orig=window.obKey;
+ if(orig)window.obKey=o=>{let k=orig(o);if(k.length>9)k=k.slice(0,8).trim()+'.';return k};
+}catch(e){console.warn('v97',e)}})();
+</script>
+</body></html>
