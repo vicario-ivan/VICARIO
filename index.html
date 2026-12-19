@@ -944,6 +944,14 @@ const ST=['Trabajo','Sin asignar','Vacaciones','Baja','Festivo','Permiso','Médi
 const EX=['Médico','Festivo','Fiesta','Vacaciones','Baja','Permiso'];const exOf=d=>d&&EX.includes(d.a)?d.a:'';
 const SC={'Trabajo':'#34c759','Sin asignar':'#8a9a95','Vacaciones':'#007aff','Baja':'#ff3b30','Festivo':'#af52de','Permiso':'#ff9500','Médico':'#00a6a6','Fiesta':'#ff2d95'};
 const SA={'Vacaciones':'VAC','Baja':'BAJA','Festivo':'FEST','Permiso':'PERM','Médico':'MED','Fiesta':'FIESTA'};
+/* Festivos 2027: Orden EMT/52/2026 (DOGC 9637, 1/4/2026). Solo marca visual, no toca obras ni horas. */
+const FEST27={'2027-01-01':'Año Nuevo','2027-01-06':'Reyes','2027-03-26':'Viernes Santo','2027-03-29':'Lunes de Pascua','2027-05-01':'Fiesta del Trabajo','2027-06-24':'Sant Joan','2027-09-11':'Diada de Cataluña','2027-10-12':'Fiesta Nacional','2027-11-01':'Todos los Santos','2027-12-06':'Día de la Constitución','2027-12-08':'Inmaculada Concepción','2027-12-25':'Navidad'};
+/* Locales por municipio (campo población de la obra). Barcelona: Decreto ANY2026-15675. Otros municipios: sin cargar, no se les aplica Barcelona. */
+const LOC27={'barcelona':{'2027-05-17':'Lunes de Pascua Granada','2027-09-24':'La Mercè'}};
+const munKey=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const festOf=dt=>FEST27[dt]||'';
+const locOf=(dt,o)=>{const m=munKey((typeof X!=='undefined'&&X.ob&&X.ob[o]||{}).pob);return (LOC27[m]||{})[dt]||''};
+const festNote=(w,obras)=>{const g=[],l=[];for(let i=0;i<7;i++){const dt=add(w,i);if(FEST27[dt])g.push(DN[i]+' '+ +dt.slice(8)+': '+FEST27[dt]);(obras||[]).forEach(o=>{const n=locOf(dt,o);if(n)l.push(DN[i]+' '+ +dt.slice(8)+': '+n+' (local '+((X.ob[o]||{}).pob||'')+')')})}return (g.length||l.length)?'<div class="festnote">🎉 <b>Festivo:</b> '+[...new Set([...g,...l])].join(' · ')+'</div>':''};
 const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],DL=['L','M','X','J','V','S','D'],defH=i=>i===4?7:8,K=['n','tr','x'];
 let S=load('sc-equipo',null)||{personas:[],obras:[],sem:{}};
 S.personas??=[];S.obras??=[];S.sem??={};
@@ -1017,7 +1025,7 @@ function wselPick(){const has=n=>get(wk,n).some(d=>d.e!=='Sin asignar');let mine
 /* ---------- EQUIPO (día) ---------- */
 const dayInfo=(n,i)=>get(wk,n)[i];
 function rEq(){const VP=visP();rWsel();
- const days=DN.map((x,i)=>{const dt=add(wk,i),as=VP.filter(n=>dayInfo(n,i).e!=='Sin asignar').length,we=i>=5;return `<button data-i="${i}" class="${i==di?'on':''}${dt===today?' tod':''}${we?' we':''}" aria-label="${x} ${+dt.slice(8)}${dt===today?', hoy':''}${we?', descanso':''}">${dt===today?'<u class="hoyB">HOY</u>':''}${x.slice(0,3)}<b>${+dt.slice(8)}</b><i>${we&&!as?'descanso':as+'/'+VP.length}</i></button>`});
+ const days=DN.map((x,i)=>{const dt=add(wk,i),as=VP.filter(n=>dayInfo(n,i).e!=='Sin asignar').length,we=i>=5,fe=festOf(dt);return `<button data-i="${i}" class="${i==di?'on':''}${dt===today?' tod':''}${we?' we':''}${fe?' fest':''}" aria-label="${x} ${+dt.slice(8)}${dt===today?', hoy':''}${fe?', festivo '+fe:''}${we?', descanso':''}" title="${esc(fe)}">${dt===today?'<u class="hoyB">HOY</u>':''}${x.slice(0,3)}<b>${+dt.slice(8)}</b><i>${fe?'FEST':we&&!as?'descanso':as+'/'+VP.length}</i></button>`});
  $('#dy').innerHTML=days.join('');
  let cw=0,cu=0,ca=0,h=0;for(const n of VP){const d=dayInfo(n,di);if(d.e==='Trabajo'){cw++;h+=hrs(d)}else if(d.e==='Sin asignar')cu++;else ca++}
  const stt=(k,v,l,c)=>`<button class="stat${filt===k?' on':''}" data-f="${k}"><b${c&&v?` style="color:${c}"`:''}>${v}</b><small>${l}</small></button>`;
@@ -1135,12 +1143,12 @@ function rSe(){const{P:Pp,O,T}=tots();
  $('#skp').innerHTML=[[T.n,'h trabajo'],[T.tr,'h transporte'],[T.x,'h extra'],[Object.keys(Pp).length,'operarios'],[Object.keys(O).length,'obras activas'],[T.n+T.tr+T.x,'h totales']].map(([v,l])=>`<div class="stat"><b>${fmt(v)}</b><small>${l}</small></div>`).join('');
  $('#hidE').classList.toggle('on',hideE);
  rWsel();const ppl=visP().filter(n=>!hideE||get(wk,n).some(d=>d.e!=='Sin asignar'));const weN=ppl.reduce((s,n)=>s+[5,6].filter(i=>get(wk,n)[i].e!=='Sin asignar').length,0),DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4];$('#weT').classList.toggle('on',!!M.we);$('#weT').textContent=(M.we?'Ocultar':'Ver')+' sáb y dom'+(weN?' · '+weN:'');try{$('#sgr').parentNode.classList.toggle('wide',!!M.wide)}catch{}
- const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>`<th${add(wk,i)===today?' class="tdy" aria-label="Hoy"':''}>${DL[i]}<small>${+add(wk,i).slice(8)}</small>${add(wk,i)===today?'<u class="hoyB">HOY</u>':''}</th>`).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
+ const WH=wkHues(wk);$('#sgr').innerHTML=ppl.length?`<table class="grid"><colgroup><col class="c0">${DI.map(()=>'<col>').join('')}</colgroup><thead><tr><th class="cqh"><button type="button" class="cqx${M.wide?' on':''}" id="wdT" aria-label="${M.wide?'Reducir cuadrante':'Ampliar cuadrante'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg><span>${M.wide?'Reducir':'Ampliar'}</span></button></th>${DI.map(i=>{const dt=add(wk,i),fe=festOf(dt);return `<th class="${dt===today?'tdy':''}${fe?' fest':''}" title="${esc(fe)}" aria-label="${DL[i]} ${+dt.slice(8)}${dt===today?', hoy':''}${fe?', festivo '+esc(fe):''}">${DL[i]}<small>${+dt.slice(8)}</small>${fe?'<u class="festB">FEST</u>':''}${dt===today?'<u class="hoyB">HOY</u>':''}</th>`}).join('')}</tr></thead><tbody>${ppl.map(n=>{const r=get(wk,n),wd=r.filter(d=>d.e==='Trabajo'&&d.t.length).length,ab=r.find(d=>SA[d.e]);return `<tr><th><span class="opn"><span class="owav sm" data-fic="${esc(n)}" style="--h:${hue(n)};cursor:pointer">${esc(ini(n))}</span><span class="opt"><b>${esc(n)}</b><small>${Pp[n]?fmt(Pp[n].n)+' h · '+wd+' día'+(wd==1?'':'s'):ab?esc(ab.e):'sin asignar'}</small>${Pp[n]?`<i class="ohb"><i style="width:${Math.min(100,Math.round(Pp[n].n/39*100))}%;--h:${hue(n)}"></i></i>`:''}</span></span></th>${DI.map(i=>{const d=r[i];let c;
   if(d.e==='Trabajo'&&d.t.length){const nm=t=>M.wide?(parts(t.o).length>1?parts(t.o).slice(1).join(' · '):t.o)||'—':(window.obKey?obKey(t.o):short(t.o));const np=d.t.length+(exOf(d)?1:0);if(np>1)c=`<button class="cell oc split n${Math.min(4,np)}" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(d.t.map(t=>nm(t)+' '+fmt(+t.n||0)+' h').join(', ')+(exOf(d)?', '+exOf(d):''))}">${d.t.map(t=>{const k=nm(t);return `<span class="half" style="--h:${WH[t.o]??hue(t.o)}"><span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span><b>${fmt(+t.n||0)}<small>h</small></b></span>`}).join('')}${exOf(d)?`<span class="half ex" style="--c:${SC[exOf(d)]}"><span class="ck">${esc(exOf(d).toUpperCase())}</span></span>`:''}</button>`;else{const t=d.t[0];c=`<button class="cell oc" style="--h:${WH[t.o]??hue(t.o)}" data-n="${esc(n)}" data-i="${i}">${(()=>{if(M.wide)return `<span>${esc(nm(t))}</span>`;const k=nm(t);return `<span class="ck c${Math.min(9,Math.max(4,k.length))}">${esc(k)}</span>`})()}<b>${fmt(hrs(d))}</b></button>`}}
   else if(SA[d.e])c=`<button class="cell st" style="--c:${SC[d.e]}" data-n="${esc(n)}" data-i="${i}">${SA[d.e]}</button>`;
-  else c=`<button class="cell em" data-n="${esc(n)}" data-i="${i}">+</button>`;return `<td${add(wk,i)===today?' class="tdy"':''}>${c}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin asignaciones esta semana.</div>';
+  else c=`<button class="cell em" data-n="${esc(n)}" data-i="${i}">+</button>`;return `<td class="${add(wk,i)===today?'tdy':''}${festOf(add(wk,i))?' fest':''}">${c}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">Sin asignaciones esta semana.</div>';
  const oe=Object.entries(O).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...oe.map(x=>x[1].n));
- try{const sl=$('#sleg');if(sl)sl.innerHTML=oe.filter(([o])=>o).length?`<div class="sleg">${oe.filter(([o])=>o).map(([o,v])=>`<div class="sli" style="--h:${WH[o]??hue(o)}"><i class="oc"></i><span class="f1"><b>${esc(parts(o).length>1?parts(o).slice(1).join(' · '):o)}</b><small>${esc(parts(o).length>1?parts(o)[0]:'')}${parts(o).length>1?' · ':''}${v.p.size} operario${v.p.size==1?'':'s'}</small></span><b>${fmt(v.n)} h</b></div>`).join('')}</div>`:''}catch(e){}
+ try{const sl=$('#sleg');if(sl)sl.innerHTML=festNote(wk,oe.map(([o])=>o))+(oe.filter(([o])=>o).length?`<div class="sleg">${oe.filter(([o])=>o).map(([o,v])=>`<div class="sli" style="--h:${WH[o]??hue(o)}"><i class="oc"></i><span class="f1"><b>${esc(parts(o).length>1?parts(o).slice(1).join(' · '):o)}</b><small>${esc(parts(o).length>1?parts(o)[0]:'')}${parts(o).length>1?' · ':''}${v.p.size} operario${v.p.size==1?'':'s'}</small></span><b>${fmt(v.n)} h</b></div>`).join('')}</div>`:'')}catch(e){}
  $('#sob').innerHTML=oe.length?oe.map(([o,v])=>`<div class="it" style="--h:${WH[o]??hue(o)}"><div class="row"><span class="f1" style="font-weight:600">${esc(o||'(sin obra)')}</span><b>${fmt(v.n)} h</b></div><small>${v.p.size} operario${v.p.size==1?'':'s'}${v.tr?' · '+fmt(v.tr)+' h transp.':''}${v.x?' · '+fmt(v.x)+' h extra':''}</small><div class="bar"><i style="width:${v.n/mx*100}%"></i></div></div>`).join(''):'<div class="empty">Aún no hay horas registradas esta semana.</div>';
  const pe=Object.entries(Pp).sort((a,b)=>a[0].localeCompare(b[0],'es'));
  {const mxp=Math.max(1,...pe.map(x=>x[1].n));$('#sop').innerHTML=pe.length?`<div class="opl">${pe.sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>{const ob=[...new Set(get(wk,k).flatMap(d=>d.e==='Trabajo'?d.t.map(t=>t.o):[]).filter(Boolean))];return `<div class="opr"><span class="owav" style="--h:${hue(k)}">${esc(ini(k))}</span><div class="f1"><div class="row"><b class="f1">${esc(k)}</b><b class="oph">${fmt(v.n)} h</b></div><div class="opb"><i style="width:${v.n/mxp*100}%;--h:${hue(k)}"></i></div><small>${ob.slice(0,2).map(o=>esc(short(o))).join(' · ')}${ob.length>2?' +'+(ob.length-2):''}${v.tr?' · '+fmt(v.tr)+' h transp.':''}${v.x?' · <b style="color:#ff9500">'+fmt(v.x)+' h extra</b>':''}</small></div></div>`}).join('')}<div class="opr opt2"><span class="f1">Total equipo</span><b>${fmt(T.n)} h</b><small>${fmt(T.tr)} transp. · ${fmt(T.x)} extra</small></div></div>`:'<div class="empty">—</div>'}}
@@ -4748,8 +4756,8 @@ window.quickView=function(){const DI=M.we?[0,1,2,3,4,5,6]:[0,1,2,3,4],ppl=visP()
   return `<button class="qc qe${add(wk,i)===today?' tod':''}" data-n="${esc(n)}" data-i="${i}"></button>`}).join('')}).join('');
  const rh=38,fs=11;
  el.innerHTML=`<div class="qh"><b>Semana ${isoWeek(wk)} <small>${lab(wk)} – ${lab(add(wk,DI.length-1))}</small></b><button data-q="we">${M.we?'L–V':'+ S/D'}</button><button data-q="x">Cerrar</button></div>
- <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,.92fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>`<span class="qd${add(wk,i)===today?' tod':''}">${DL[i]} ${+add(wk,i).slice(8)}${add(wk,i)===today?' · HOY':''}</span>`).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
- <div class="ql">${Object.keys(obs).filter(Boolean).sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(o=>`<span><i style="background:${col(o)}"></i>${esc(nm(o))}</span>`).join('')}</div>`;
+ <div class="qg" style="--fs:${fs}px;grid-template-columns:minmax(0,.92fr) repeat(${DI.length},minmax(0,1fr));grid-auto-rows:${rh}px;grid-template-rows:16px"><span></span>${DI.map(i=>{const dt=add(wk,i),fe=festOf(dt);return `<span class="qd${dt===today?' tod':''}${fe?' fest':''}" title="${esc(fe)}">${DL[i]} ${+dt.slice(8)}${fe?' 🎉':''}${dt===today?' · HOY':''}</span>`}).join('')}${rows||'<div class="empty" style="grid-column:1/-1">Sin asignaciones</div>'}</div>
+ <div class="ql">${festNote(wk,Object.keys(obs))}${Object.keys(obs).filter(Boolean).sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(o=>`<span><i style="background:${col(o)}"></i>${esc(nm(o))}</span>`).join('')}</div>`;
  el.onclick=ev=>{const q=ev.target.closest('[data-q]');if(q){if(q.dataset.q==='x'){el.remove();return}M.we=!M.we;sm();rSe();return quickView()}
   const b=ev.target.closest('[data-i]');if(b){edit(b.dataset.n,+b.dataset.i);const re=()=>{if(dlg.open)return setTimeout(re,300);if(document.getElementById('qv'))quickView()};setTimeout(re,400)}};
 };
@@ -5850,7 +5858,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=91;
+window.APPV=92;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6266,5 +6274,32 @@ button{min-height:40px}
 #sgr .cell.oc.split .half.ex{background:color-mix(in srgb,var(--c) 16%,#fff);color:var(--c);box-shadow:inset 0 4px 0 var(--c),inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,#fff)}
 #sgr .cell.oc.split .half.ex .ck{font-size:10px;font-weight:900;letter-spacing:.02em;color:var(--c)}
 #qv .qc.split .half.ex span{font-weight:900}
+/* Festivos Cataluña 2027 (solo marca visual) */
+.festB{display:inline-block;background:#af52de;color:#fff;font-size:8px;font-weight:800;letter-spacing:.06em;line-height:1;padding:3px 4px;border-radius:999px;text-decoration:none;margin-top:2px}
+.days button.fest{box-shadow:inset 0 0 0 2px #af52de}
+.days button.fest i{color:#af52de;font-weight:800}
+#sgr .grid td.fest{background:rgba(175,82,222,.14)!important}
+#sgr .grid th.fest{color:#7d2ea8}
+#qv .qd.fest{color:#7d2ea8;font-weight:800}
+.festnote{flex-basis:100%;background:rgba(175,82,222,.14);border:1px solid rgba(175,82,222,.45);border-radius:10px;padding:7px 9px;margin:0 0 8px;font-size:13px}
+#qv .festnote{margin:0 0 4px;font-size:12px}
 </style>
+<!-- VICARIO LIGERA v92: fuera botones que solo van dentro de Claude -->
+<style>
+body.vlite [data-h="foto"],body.vlite [data-h="say"],body.vlite #afoto,body.vlite #afent,
+body.vlite [data-a="foto"],body.vlite [data-a="drive"],body.vlite [data-a="pladd"],
+body.vlite [data-w="pladd"],body.vlite [data-plp],body.vlite [data-wpp],
+body.vlite #drv,body.vlite #drvu{display:none!important}
+</style>
+<script>
+(()=>{if(window.claude&&window.claude.use)return;document.body.classList.add('vlite');
+const clean=()=>{document.querySelectorAll('button,a,.card').forEach(el=>{
+ const t=(el.textContent||'').trim();
+ if(/^(Foto de albarán de obra|Foto entrada|Foto albarán|Foto del albarán|Dile a la app|Dictar|Pasar al Drive|\+ Añadir planos desde Drive|Traer y comparar|Deshacer lo último traído del Drive|Pregúntale a la app|Cuadrante del Drive)$/.test(t.split('\n')[0].trim()))el.style.display='none';
+});
+document.querySelectorAll('details').forEach(d=>{if(/historial|línea por línea/i.test(d.textContent.slice(0,80)))d.open=false});
+};
+clean();new MutationObserver(()=>clean()).observe(document.body,{childList:true,subtree:true});})();
+</script>
+</body></html>
 </body></html>
