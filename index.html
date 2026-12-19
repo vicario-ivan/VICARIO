@@ -5858,7 +5858,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=97;
+window.APPV=98;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6417,4 +6417,36 @@ header.cmp #hlogo img{width:30px!important;height:30px!important}
  if(orig)window.obKey=o=>{let k=orig(o);if(k.length>9)k=k.slice(0,8).trim()+'.';return k};
 }catch(e){console.warn('v97',e)}})();
 </script>
+<style id="v98gris">
+/* v98 · gris visible + azul cian del logo 8, serio profesional (Iván 19/12) */
+html[data-sk],html{--bg:#d9e1e8!important;--card:#f4f7f9!important;--tx:#17242e!important;--mut:#5b6b78!important;--ln:#b9c6d2!important;--g:#0891b2!important;--pri:#0e7490!important;--acc:#cffafe!important;--fill:#e3ebf0!important;--hdr:rgba(219,234,240,.97)!important;--cL:88%!important;--cT:26%!important;--sh:0 1px 2px rgba(22,50,66,.10),0 8px 22px rgba(22,50,66,.10)!important;color-scheme:light!important}
+body{background:#d9e1e8!important;background-image:linear-gradient(180deg,#d3dee6 0,#e2e9ee 220px,#d9e1e8 100%)!important;color:#17242e!important}
+header{background:rgba(214,231,238,.97)!important;color:#12303c!important;box-shadow:0 1px 0 #a9bfcc,0 6px 18px rgba(22,50,66,.10)!important}
+header button{background:#f4f9fb!important;color:#0e7490!important;border:1px solid #a9c8d4!important}
+.card,.ob,.stat{background:#f4f7f9!important;border:1px solid #b9c6d2!important;box-shadow:var(--sh)!important}
+.it,.row .card{background:#f4f7f9!important}
+.chip,.chips button{background:#e8eff4!important;color:#274b5c!important;border:1px solid #b9c6d2!important}
+.chip.on,.chips button.on{background:#0891b2!important;color:#fff!important;border-color:#0e7490!important}
+nav{background:rgba(232,240,244,.97)!important;border-top:1px solid #a9bfcc!important}
+nav button{color:#5b6b78!important}
+nav button.on,nav .on{color:#0e7490!important}
+.pri,button.pri{background:#0891b2!important;color:#fff!important;border-color:#0e7490!important}
+.tot{background:linear-gradient(135deg,#155e75,#0891b2)!important;color:#fff!important}
+input,select,textarea{background:#f7fafc!important;border-color:#aebfcd!important;color:#17242e!important}
+.seg{background:#cbd8e0!important}
+.seg button.on{background:#f4f7f9!important;color:#0e7490!important}
+.grid tbody th{background:#e6edf2!important}
+.grid tbody tr:nth-child(even) th{background:#dbe5ec!important}
+#sgr .cell.oc{background:#eef4f7!important;border:1px solid #aec2cf!important;box-shadow:inset 0 3px 0 hsl(calc(186 + var(--h)*.08) 58% 38%)!important;color:#1c303c!important}
+#sgr .cell.oc *{color:#1c303c!important}
+#sgr .cell.oc.split .half{background:#eef4f7!important;box-shadow:inset 3px 0 0 hsl(calc(186 + var(--h)*.08) 58% 38%)!important}
+#sgr .cell.oc.split .half+.half{border-top:1px solid #c3d2dc!important}
+#sgr .cell.st{background:#e2ecf1!important;border:1px solid #aec2cf!important;box-shadow:inset 0 3px 0 #0e7490!important;color:#274b5c!important}
+#sgr .cell.em{background:#dfe7ed!important;border:1px dashed #aebfcd!important;color:#7d8f9c!important}
+#sgr td.tdy .cell{outline:2.5px solid #dc2626!important;outline-offset:-1px}
+#qv .qc,#qv .qc .half{background:#eef4f7!important;border:1px solid #c3d2dc!important;color:#1c303c!important}
+.owav{background:#cffafe!important;color:#155e75!important;border:1px solid #a5d8e6!important}
+.ohb i{background:#0891b2!important}
+#v93low{background:#fff7ed!important;border:1.5px solid #fb923c!important}
+</style>
 </body></html>
