@@ -5858,7 +5858,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=95;
+window.APPV=96;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6371,4 +6371,12 @@ nav button.on,nav .on{color:#0891b2!important}
 #v93low b{color:#ea580c!important}
 input,select,textarea{border-radius:14px!important;border-color:#d1d5db!important;background:#fff!important;color:#111827!important;min-height:46px}
 h1,h2{letter-spacing:-.02em}
+</style>
+<style id="v96fix">
+/* v96 · logo cabecera pequeño + buscador sin tapar el + (foto Iván 19/12) */
+#hlogo{margin:0!important}
+#hlogo img{width:40px!important;height:40px!important;border-radius:10px}
+header.cmp #hlogo img{width:32px!important;height:32px!important}
+@media screen{body{padding-top:calc(108px + env(safe-area-inset-top))!important}body.wk{padding-top:calc(158px + env(safe-area-inset-top))!important}}
+#v93search{left:16px!important;right:auto!important;bottom:calc(98px + env(safe-area-inset-bottom))!important;width:52px!important;height:52px!important}
 </style></body></html>
