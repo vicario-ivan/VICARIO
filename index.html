@@ -748,7 +748,7 @@ html.dark .fhwk em.oc{background:hsl(var(--h) 45% 24%);color:hsl(var(--h) 80% 82
 <style>#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg,#f2f2f7);transition:opacity .25s ease,transform .25s ease}#splash img{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 32px rgba(10,80,220,.28);animation:splp 1.2s ease-in-out infinite alternate}#splash b{font:700 28px -apple-system,system-ui,Inter,sans-serif;letter-spacing:-.6px;color:var(--tx,#1c1c1e)}#splash.out{opacity:0;pointer-events:none}#splash.out img{transform:scale(1.15)}@keyframes splp{from{transform:scale(1)}to{transform:scale(1.04)}}.hvz{grid-template-columns:repeat(2,1fr)!important}.hvz .hvt{cursor:pointer}.hvz .hvt b{font-size:26px}.hvz .hvs{font-size:11.5px;font-weight:650;margin-top:2px}.drvb{display:flex!important;align-items:center;justify-content:center;text-decoration:none;margin-bottom:8px}</style>
 <script>(()=>{const go=()=>requestAnimationFrame(()=>{const e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(()=>e.remove(),350)}});document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()})();setTimeout(()=>{const e=document.getElementById('splash');if(e){e.classList.add('out');setTimeout(()=>e.remove(),500)}},3000)</script>
 <header>
-<div class="hd"><button class="lg" id="hlg" aria-label="Ir a Hoy"></button><h1><span id="htt">Vicario</span><small id="syn" role="status"><i></i><em style="font-style:normal">Conectando…</em></small><small id="hcw"></small></h1><div class="hbs"><button id="undo" class="hb" hidden aria-label="Deshacer" style="--bc:#f5c451"><b>Deshacer</b></button><button id="gsrch" class="hb" aria-label="Buscar" style="--bc:#7fd3ff"><b>Buscar</b></button><button id="bell" class="hb" aria-label="Avisos" style="--bc:#ff9a8a"><span id="bellc" hidden></span><b>Avisos</b></button><button id="gear" class="hb" aria-label="Ajustes" style="--bc:#cfe0db"><b>Ajustes</b></button></div></div>
+<div class="hd"><button class="lg" id="hlg" aria-label="Ir a Hoy"></button><h1><span id="htt">Vicario</span><small id="syn" role="status"><i></i><em style="font-style:normal">Conectando…</em></small><small id="hcw"></small></h1><div class="hbs"><button id="undo" class="hb" hidden aria-label="Deshacer" style="--bc:#f5c451"><b>Deshacer</b></button><button id="gsave" class="hb" aria-label="Guardar" style="--bc:#5fd6a4"><b>Guardar</b></button><button id="gsrch" class="hb" aria-label="Buscar" style="--bc:#7fd3ff"><b>Buscar</b></button><button id="bell" class="hb" aria-label="Avisos" style="--bc:#ff9a8a"><span id="bellc" hidden></span><b>Avisos</b></button><button id="gear" class="hb" aria-label="Ajustes" style="--bc:#cfe0db"><b>Ajustes</b></button></div></div>
 <div id="hlogo" aria-hidden="true"><img src="icon-v7.svg" alt="Conductos Vicario"></div>
 <div id="wkbar"><button id="pw" aria-label="Semana anterior"></button><div class="wl"><b id="wl"></b><small id="wn"></small></div><button class="tdy" id="tw">Hoy</button><button id="nw" aria-label="Semana siguiente"></button></div>
 </header>
@@ -1544,14 +1544,14 @@ function obra(o){
   if(a==='tka'){const f=dlg.querySelector('[name=tkn]'),t=f.value.trim();if(!t){f.focus();return toast('Escribe la tarea')}setOI(o,'tk',[...(oi(o).tk||[]),{id:uid(),t,f:today}]);draw();render();setTimeout(()=>dlg.querySelector('[name=tkn]')?.focus(),30);return}}
   if(os){const v=os.dataset.os,was=ost(o)==='acabada',prev=ost(o);setOI(o,'st',v);if(v==='curso'&&prev!=='curso')setTimeout(()=>askKit(o),50);setOI(o,'fa',v==='acabada'?(was&&oi(o).fa?oi(o).fa:today):'');if(v==='acabada'&&!was)toast('En 3 días pasa a Obras acabadas');draw();render();return}
   const cb=ev.target.closest('[data-cb]');if(cb){const v=oi(o).cb===cb.dataset.cb?'':cb.dataset.cb;setOI(o,'cb',v);if(v&&!oi(o).fi){const W=obWeeks(o);if(W.length){setOI(o,'fi',W[W.length-1].f);toast('Inicio según el cuadrante: '+lab(W[W.length-1].f))}}draw();render();return}
-  if(mv){const v=X.mv.find(x=>x.id===mv.dataset.mv);if(v){if(v.cmp)v.cmp=false;else v.env=!v.env;sx();draw();render()}return}
+  if(mv){const v=X.mv.find(x=>x.id===mv.dataset.mv);if(v){if(v.cmp)v.cmp=false;else v.env=!v.env,v.envT=Date.now();sx();draw();render()}return}
   if(pd){if(!await cf('¿Borrar esta nota?'))return;X.pt=X.pt.filter(x=>x.id!==pd.dataset.pd);sx();draw();return}
   if(ev.target.closest('summary')&&ev.target.closest('[data-a=lines]')){showL=!ev.target.closest('details').open;return}
   if(a==='alb')albaran(o);
   else if(a==='foto')fotoAlb(o);
   else if(a==='sal')salida(o);
   else if(a==='fib'){$('#fo').value=o;F.s.fo=o;sf();dlg.close();go('fi')}
-  else if(a==='envall'){mvObra(o).forEach(v=>{if(!v.cmp)v.env=true});sx();draw();render();toast('Material marcado como enviado')}
+  else if(a==='envall'){mvObra(o).forEach(v=>{if(!v.cmp)v.env=true,v.envT=Date.now()});sx();draw();render();toast('Material marcado como enviado')}
   else if(a==='pt'){const tx=dlg.querySelector('[name=pt]').value.trim();if(!tx)return toast('Escribe la nota');X.pt.push({id:uid(),f:today,o,tx});sx();draw();toast('Nota guardada')}
   else if(a==='rm'){if(!await cf('¿Eliminar la obra "'+short(o)+'"? Desaparece de la lista. Las horas y el material ya apuntados se guardan en el historial y el stock no cambia.','Eliminar'))return;S.obras=S.obras.filter(x=>x!==o);(X.oh??=[]).includes(o)||X.oh.push(o);delete X.ob[o];save();sx();dlg.close();render();toast('Obra eliminada')}};
  dlg.onsubmit=async ev=>{ev.preventDefault();if(document.activeElement?.name==='tkn'){dlg.querySelector('[data-a=tka]')?.click();return}const m=dlg.querySelector('[name=nm]').value.trim();if(!m||m===o)return toast('El nombre no ha cambiado');
@@ -1612,7 +1612,7 @@ function albaran(o,per='abi',tab='pend'){
   else if(a==='firma')firma(o,per);
   else if(a==='drive')drvAlb(o,from,to,per);
   else if(a==='pdf')albPdf(o,from,to,P,T,mv,hh,per==='abi'?'':pn);
-  else if(a==='env'){mv.forEach(v=>{if(!v.cmp)v.env=true});sx();render();albaran(o,per,'env');toast('Marcado como enviado')}
+  else if(a==='env'){mv.forEach(v=>{if(!v.cmp)v.env=true,v.envT=Date.now()});sx();render();albaran(o,per,'env');toast('Marcado como enviado')}
   else if(a==='cp'){const t=['🧾 ALBARÁN · '+o,(from?lab(from)+' – '+lab(to||today):'Desde el inicio'),'','HORAS'];pe.forEach(([n,v])=>t.push('• '+n+': '+fmt(v.n)+' h'+(v.tr?' + '+fmt(v.tr)+' transp.':'')+(v.x?' + '+fmt(v.x)+' extra':'')));t.push('Total: '+fmt(T.n)+' h trabajo · '+fmt(T.tr)+' h transp. · '+fmt(T.x)+' h extra','','MATERIAL');if(hh.length){t.splice(t.indexOf('HORAS')+1,0,...hh.map(h=>'• '+(h.fl||lab(h.f))+': '+h.det+' → '+fmt(h.n)+' h'))}mv.forEach(v=>t.push('• '+fd(v)+' '+mvN(v)+': '+qtxt(v)+(m2of(v)?' ('+f2(m2of(v))+' m²)':'')+(v.cmp?' [comprobar]':v.env?'':' [pendiente]')));if(m2)t.push('Fibra total: '+f2(m2)+' m²');shareText(t.join('\n'))}
   else if(a==='csv'){const r=[['Albarán',o],['Periodo',from?from+' a '+(to||today):'Todo'],[],['HORAS'],['Operario','Trabajo h','Transporte h','Extra h']];pe.forEach(([n,v])=>r.push([n,v.n,v.tr,v.x]));r.push(['Total',T.n,T.tr,T.x],[]);hh.forEach(h=>r.push([HPRE+': '+(h.fl||h.f)+' · '+h.det,h.n,'',h.x||'']));r.push([],['MATERIAL'],['Fecha','Material','Cantidad','Unidad','m²','Estado']);mv.forEach(v=>r.push([fd(v),mvN(v),v.q??'',mvU(v),m2of(v)?m2of(v).toFixed(2).replace('.',','):'',v.cmp?'Por comprobar':v.env?'Enviado':'Pendiente oficina']));if(m2)r.push(['','Fibra total m²','','',m2.toFixed(2).replace('.',',')]);csv(r,'albaran-'+norm(short(o)).replace(/[^a-z0-9]+/g,'-')+'.csv')}};
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -1683,7 +1683,7 @@ function mvSheet(id){const v=X.mv.find(x=>x.id===id);if(!v)return;
  <button type="button" class="gh w dang" data-a="del" style="margin-top:8px">Borrar (devuelve el stock)</button></form>`;
  dlg.oninput=null;dlg.onchange=null;dlg.onsubmit=e=>e.preventDefault();
  dlg.onclick=async ev=>{if(ev.target.closest('.cx'))return dlg.close();const a=ev.target.closest('[data-a]')?.dataset.a;
-  if(a==='env'){if(v.cmp)v.cmp=false;else v.env=!v.env;sx();render();mvSheet(id)}else if(a==='ob')obra(v.o);
+  if(a==='env'){if(v.cmp)v.cmp=false;else v.env=!v.env,v.envT=Date.now();sx();render();mvSheet(id)}else if(a==='ob')obra(v.o);
   else if(a==='del'){if(!await cf('¿Borrar este movimiento? El stock se corrige.'))return;const m=matBy(v.m);if(m&&!v.imp)m.st=Math.round(((+m.st||0)+(v.t==='out'?v.q:-v.q))*1000)/1000;X.mv=X.mv.filter(x=>x.id!==id);sx();dlg.close();render();toast('Movimiento borrado')}};
  dlg.showModal();dlg.scrollTop=0}
 
@@ -1966,13 +1966,13 @@ $('#aseg').onclick=e=>{const b=e.target.closest('[data-g]');if(b){alSeg=b.datase
 $('#aq').oninput=rAl;$('#afoto').onclick=()=>fotoAlb('');$('#asal').onclick=()=>salida('');$('#aent').onclick=()=>salida('','in');
 $('#ali').addEventListener('input',e=>{const t=e.target.closest('[data-pq]');if(!t)return;const v=parseFloat(String(t.value).replace(',','.'));const id=t.dataset.pq;if(isNaN(v))delete PSQ[id];else{PSQ[id]=v;if(v>0&&!pSel(lowList()).some(x=>x.id===id)){PSO[id]=true;const c=t.closest('[data-pk]')?.firstElementChild;if(c){c.style.background='#007aff';c.style.borderColor='#007aff';c.textContent='✓'}t.style.borderColor='#007aff';t.parentElement.style.color='#007aff';const n=pSel(lowList()).length,pb=$('#pbar');if(pb){pb.style.opacity='';pb.style.pointerEvents='';const pn=pb.querySelector('[data-pn]');if(pn)pn.textContent='('+n+')'}}}});
 $('#ali').onclick=e=>{const gg=e.target.closest('[data-gg]');if(gg){alG=gg.dataset.gg;return rAl()}const m=e.target.closest('[data-m]'),f=e.target.closest('[data-f]'),mv=e.target.closest('[data-mv]'),mid=e.target.closest('[data-mid]'),a=e.target.closest('[data-a]')?.dataset.a;
- if(mv){const v=X.mv.find(x=>x.id===mv.dataset.mv);if(v){if(v.cmp)v.cmp=false;else v.env=!v.env;sx();rAl()}return}
+ if(mv){const v=X.mv.find(x=>x.id===mv.dataset.mv);if(v){if(v.cmp)v.cmp=false;else v.env=!v.env,v.envT=Date.now();sx();rAl()}return}
  if(m)return matEdit(m.dataset.m);if(f){mvF=f.dataset.f;return rAl()}if(mid)return mvSheet(mid.dataset.mid);
  if(e.target.closest('[data-pq]'))return;const pk=e.target.closest('[data-pk]');if(pk){const lm=lowList().find(x=>x.id===pk.dataset.pk);if(lm){PSO[lm.id]=!pSel(lowList()).includes(lm);rAl()}return}
  if(a==='newm')matEdit(null);
  else if(a==='envp'){X.mv.forEach(v=>{if(v.t==='out'&&!v.cmp)v.env=true});sx();render();toast('Todo marcado como enviado')}
  else if(a==='cpo'||a==='envo'){const o=e.target.closest('[data-a]').dataset.o,G=X.mv.filter(v=>v.t==='out'&&!v.env&&!v.cmp&&(v.o||'')===o);if(!G.length)return;
-  if(a==='envo'){G.forEach(v=>v.env=true);sx();render();toast('Marcado como enviado: '+(o||'sin obra'))}
+  if(a==='envo'){G.forEach(v=>(v.env=true,v.envT=Date.now()));sx();render();toast('Marcado como enviado: '+(o||'sin obra'))}
   else shareText('📦 Material pendiente de enviar a oficina\n\n'+(o||'Sin obra')+'\n'+G.map(v=>'• '+fd(v)+' '+mvN(v)+': '+qtxt(v)+(m2of(v)?' ('+f2(m2of(v))+' m²)':'')).join('\n'))}
  else if(a==='cpp'){const g={};X.mv.filter(v=>v.t==='out'&&!v.env&&!v.cmp).forEach(v=>(g[v.o]??=[]).push(v));shareText('📦 Material pendiente de enviar a oficina\n'+Object.entries(g).map(([o,L])=>'\n'+o+'\n'+L.map(v=>'• '+fd(v)+' '+mvN(v)+': '+qtxt(v)+(m2of(v)?' ('+f2(m2of(v))+' m²)':'')).join('\n')).join('\n'))}
  else if(a==='ped')pedido();
@@ -2383,11 +2383,17 @@ let SY=(()=>{try{return JSON.parse(localStorage.getItem('sc-sync'))||null}catch{
 const synMark=()=>{clearTimeout(syT);syT=setTimeout(()=>{try{const o={};for(const k in last)if(!k.startsWith('inbox-'))o[k]=hh32(last[k]);SY=o;localStorage.setItem('sc-sync',JSON.stringify(o))}catch{}},1500)};
 const pendN=()=>{try{const o=docsOf();if(COL){let n=0;for(const k in o)if(last[k]!==o[k])n++;for(const k in last)if(!(k in o)&&!/^(inbox-|sy-|drive-)/.test(k))n++;return n}if(!SY)return 0;let n=0;for(const k in o)if(SY[k]!==hh32(o[k]))n++;return n}catch{return 0}};
 /* al volver la cobertura: junta lo que hiciste sin conexión con lo que hay en la nube */
+/* v104: una línea marcada enviada no vuelve a pendiente por una sincronización antigua.
+   envT = momento en que se marcó enviada (o se desmarcó a mano). Al juntar dos copias
+   de la misma línea manda el env/envT más reciente; en empate (líneas antiguas sin
+   envT) manda enviada. Desmarcar a mano pone envT nuevo, así que sigue pudiendo. */
+const envWin=(o,x)=>{if(!o||!x)return o;const to=+o.envT||0,tx=+x.envT||0;
+ if(tx>to||(tx===to&&x.env&&!o.env)){o={...o,env:!!x.env};if(x.envT)o.envT=x.envT;else delete o.envT}return o};
 function offMerge(g){if(!SY)return g;const loc=docsOf(),out={...g},J=x=>{try{return JSON.parse(x)}catch{return null}};let n=0;
  for(const k in loc){if(k==='meta')continue;const lh=hh32(loc[k]);if(SY[k]===lh)continue;/* esto no lo tocaste */
   const gk=g[k];if(gk==null||SY[k]==null||hh32(gk)===SY[k]){if(gk!==loc[k]){out[k]=loc[k];n++}continue}
   /* cambiado aquí y en otro sitio */
-  if(/^(mv|pt|hh|hr)-/.test(k)){const L=J(loc[k]),G=J(gk);if(Array.isArray(L)&&Array.isArray(G)){const m=new Map(G.map(v=>[v.id,v]));L.forEach(v=>m.set(v.id,v));out[k]=JSON.stringify([...m.values()]);n++;continue}}
+  if(/^(mv|pt|hh|hr)-/.test(k)){const L=J(loc[k]),G=J(gk);if(Array.isArray(L)&&Array.isArray(G)){const m=new Map(G.map(v=>[v.id,v]));L.forEach(v=>{const g=m.get(v.id);m.set(v.id,k.startsWith('mv-')&&g?envWin(v,g):v)});out[k]=JSON.stringify([...m.values()]);n++;continue}}
   if(k.startsWith('w-')){const L=J(loc[k]),G=J(gk);if(L&&G){const o2={...G};for(const pn in L){const l=L[pn],gg=G[pn];if(!gg){o2[pn]=l;continue}o2[pn]=gg.map((c,i)=>{const lc=l[i];return lc&&(lc.e&&lc.e!=='Sin asignar'||lc.t&&lc.t.length)?lc:c})}out[k]=JSON.stringify(o2);n++;continue}}
   const uni=(La,Ga)=>{if(!Array.isArray(La)||!Array.isArray(Ga))return La;if(La.every(v=>typeof v==='string')&&Ga.every(v=>typeof v==='string'))return[...La,...Ga.filter(v=>!La.includes(v))];if(La.every(v=>v&&v.id!=null)&&Ga.every(v=>v&&v.id!=null)){const m=new Map(Ga.map(v=>[v.id,v]));La.forEach(v=>m.set(v.id,v));return[...m.values()]}return La};
   if(k==='base'||k==='extra'){const L=J(loc[k]),G=J(gk);if(L&&G){const o2={...G,...L};for(const f in L)if(f in G)o2[f]=uni(L[f],G[f]);out[k]=JSON.stringify(o2);n++;continue}}
@@ -2406,7 +2412,7 @@ async function mergeRemote(k,o){if(last[k]==null)return false;let rs;try{rs=awai
    for(let i=0;i<Math.max(l.length,7);i++)if(J(l[i])!==J(b[i])){(out[n]??=structuredClone(b));out[n][i]=l[i]}}
   S.sem[k.slice(2)]=out;o[k]=JSON.stringify(out);return true}
  if(/^(mv|pt|hh|hr)-/.test(k)&&Array.isArray(L)&&Array.isArray(R)){const bm=new Map((B||[]).map(v=>[v.id,v])),lm=new Map(L.map(v=>[v.id,v])),out=[];
-  for(const v of R){const b=bm.get(v.id),l=lm.get(v.id);if(b&&!l)continue;out.push(l&&J(l)!==J(b)?l:v)}const rid=new Set(R.map(v=>v.id));for(const v of L)if(!rid.has(v.id)&&!bm.has(v.id))out.push(v);
+  for(const v of R){const b=bm.get(v.id),l=lm.get(v.id);if(b&&!l)continue;out.push(k.startsWith('mv-')?envWin(l&&J(l)!==J(b)?l:v,l&&J(l)!==J(b)?v:l):(l&&J(l)!==J(b)?l:v))}const rid=new Set(R.map(v=>v.id));for(const v of L)if(!rid.has(v.id)&&!bm.has(v.id))out.push(v);
   const nm={mv:'mv',pt:'pt',hh:'hh',hr:'hrh'}[k.split('-')[0]],ym=k.slice(k.indexOf('-')+1);X[nm]=[...X[nm].filter(v=>String(v.f||'0000-00').slice(0,7)!==ym),...out];o[k]=JSON.stringify(out);return true}
  return false}
 async function flush(){if(!COL)return;if(busy){again=true;return}busy=true;PEND=false;const o=docsOf();const _chg=Object.keys(o).some(k=>last[k]!==o[k]&&o[k].length<=950000)||Object.keys(last).some(k=>!(k in o)&&!/^(sy-|drive-)/.test(k));if(_chg)setSyn('sv');let err=false,mrg=false;
@@ -2440,7 +2446,7 @@ function applyInbox(k,j){if(X.inb.includes(k))return 0;let d;try{d=typeof j==='s
  for(const op of expand(d.ops)){
   if(op.op==='cfg'){if(op.set&&typeof op.set==='object'){X.cfg={...(X.cfg||{}),...op.set};n++}}
   else if(op.op==='mat_replace'){X.mat=(op.items||[]).map(m=>({u:'ud',st:0,min:0,m2:0,...m}))}
-  else if(op.op==='mvset'){const v=X.mv.find(x=>x.id===op.id);if(v&&op.set){const m=v.m?matBy(v.m):null;if(m&&'q' in op.set&&v.t==='out'&&!v.imp)m.st=Math.round(((+m.st||0)+(+v.q||0)-(+op.set.q||0))*1000)/1000;Object.assign(v,op.set);n++}}else if(op.op==='mat_set'){const m=matBy(op.id);if(m)Object.assign(m,op.set||{});else if(op.set?.n)X.mat.push({id:op.id,u:'ud',st:0,min:0,m2:0,...op.set})}
+  else if(op.op==='mvset'){const v=X.mv.find(x=>x.id===op.id);if(v&&op.set){const m=v.m?matBy(v.m):null;if(m&&'q' in op.set&&v.t==='out'&&!v.imp)m.st=Math.round(((+m.st||0)+(+v.q||0)-(+op.set.q||0))*1000)/1000;Object.assign(v,op.set);if('env'in op.set&&!op.set.envT)v.envT=Date.now();n++}}else if(op.op==='mat_set'){const m=matBy(op.id);if(m)Object.assign(m,op.set||{});else if(op.set?.n)X.mat.push({id:op.id,u:'ud',st:0,min:0,m2:0,...op.set})}
   else if(op.op==='ped'){if(op.o&&!PD.some(p=>op.id&&p.src===op.id)){addObra(op.o);const p=pedNew(op.o);p.src=op.id||uid();['cir','le','nu','mat','esp','pared','un','fe','ent','urg','nt','med','cli'].forEach(k=>{if(op[k]!=null)p[k]=op[k]});let pz=Array.isArray(op.pz)?op.pz.map(z=>({id:uid(),q:1,...z})):[];if(op.txt&&window.dictParse)pz=pz.concat(dictParse(op.txt,p).filter(r=>r.ok).map(r=>({id:uid(),...r.z,q:+r.z.q||1})));if(pz.length)p.pz=pz;try{p.pl=plNext(p)}catch{}spd();n++}}
   else if(op.op==='obra'){if(op.o){addObra(op.o);if(op.st)setOI(op.o,'st',op.st);if(op.m2p!=null)setOI(op.o,'m2p',op.m2p);if(op.set&&typeof op.set==='object')for(const k in op.set)setOI(op.o,k,op.set[k])}}
   else if(op.op==='rename'){if(op.from&&op.to&&op.from!==op.to)renameObra(op.from,op.to)}
@@ -2464,7 +2470,7 @@ function remoteApply(snap){if(busy||PEND)return 0;const g={};for(const d of snap
   else if(k==='fibra'){const f=P(k);if(f){F=f;F.items??=[];F.s??={};F.saved??=[];last[k]=g[k];n++}}
   else if(k.startsWith('pn-')){const p=P(k);if(p&&p.id){window.PN=window.PN||[];const i=PN.findIndex(x=>x.id===p.id);if(i>=0)PN[i]=p;else PN.push(p);last[k]=g[k];n++}}
   else if(k.startsWith('pd-')){const p=P(k);if(p&&p.id){const i=PD.findIndex(x=>x.id===p.id);if(i>=0)PD[i]=p;else PD.push(p);last[k]=g[k];n++}}}
- if(chg.some(k=>k==='extra'||/^(mv|pt|hh|hr)-/.test(k))){const xr=P('extra');if(xr){const inb=X.inb||[];X={...xr,mv:[],pt:[],hh:[],hrh:[]};for(const k in g){if(k.startsWith('mv-'))X.mv.push(...(P(k)||[]));if(k.startsWith('pt-'))X.pt.push(...(P(k)||[]));if(k.startsWith('hh-'))X.hh.push(...(P(k)||[]));if(k.startsWith('hr-'))X.hrh.push(...(P(k)||[]))}normX();X.inb=[...new Set([...(xr.inb||[]),...inb])].slice(-150);for(const k in g)if(k==='extra'||/^(mv|pt|hh|hr)-/.test(k))last[k]=g[k];n++}}
+ if(chg.some(k=>k==='extra'||/^(mv|pt|hh|hr)-/.test(k))){const xr=P('extra');if(xr){const inb=X.inb||[],_pm=new Map((X.mv||[]).map(v=>[v.id,v]));X={...xr,mv:[],pt:[],hh:[],hrh:[]};for(const k in g){if(k.startsWith('mv-'))X.mv.push(...(P(k)||[]));if(k.startsWith('pt-'))X.pt.push(...(P(k)||[]));if(k.startsWith('hh-'))X.hh.push(...(P(k)||[]));if(k.startsWith('hr-'))X.hrh.push(...(P(k)||[]))}normX();X.mv=X.mv.map(v=>envWin(v,_pm.get(v.id)));X.inb=[...new Set([...(xr.inb||[]),...inb])].slice(-150);for(const k in g)if(k==='extra'||/^(mv|pt|hh|hr)-/.test(k))last[k]=g[k];n++}}
  if(n){const now=docsOf();for(const k of chg)if(k in now&&last[k]===g[k])last[k]=now[k];for(const k in g)if((k==='extra'||/^(mv|pt|hh|hr)-/.test(k))&&k in now)last[k]=now[k];try{localStorage.setItem('sc-equipo',JSON.stringify(S));localStorage.setItem('sc-fibra',JSON.stringify(F));localStorage.setItem('sc-extra',JSON.stringify(X));localStorage.setItem('sc-ped',JSON.stringify(PD))}catch{}}return n}
 function listen(){if(!COL||unl||!COL.onSnapshot)return;try{unl=COL.onSnapshot(snap=>{let ch=0;for(const d of snap.docs){if(!d.id.startsWith('inbox-')||X.inb.includes(d.id))continue;const dt=d.data(),j=typeof dt?.j==='string'?dt.j:(dt?.ops?JSON.stringify(dt):null);if(!j)continue;last[d.id]=j;if(applyInbox(d.id,j))ch++}
  let rc=0;try{rc=remoteApply(snap)}catch{}if(rc&&!ch)remoteRender()
@@ -4170,7 +4176,7 @@ async function abiDate(o){const cur=abiFrom(o);dlg.innerHTML=`<form class="in">$
 async function abiSend(o,from,P,T,mv,hh,pn){toast('Preparando PDF…');let J;try{J=await pdfLib()}catch{return toast('No se pudo cargar el generador de PDF')}
  const num=window.nextNum(),doc=new J({unit:'mm',format:'a4'});window.albDraw(doc,o,from,today,P,T,mv,hh,'',num);
  if(await out(num+' '+window.albSlug(o)+'.pdf',doc.output('blob'),'application/pdf',{title:'Albarán '+num})){
-  mv.forEach(v=>{if(!v.cmp)v.env=true});mvObra(o).forEach(v=>{if(v.nx)delete v.nx});(X.ob[o]??={}).abn='';setOI(o,'ab',today);setOI(o,'abd','');if(oi(o).cb==='adm')setOI(o,'ph',today);
+  mv.forEach(v=>{if(!v.cmp)v.env=true,v.envT=Date.now()});mvObra(o).forEach(v=>{if(v.nx)delete v.nx});(X.ob[o]??={}).abn='';setOI(o,'ab',today);setOI(o,'abd','');if(oi(o).cb==='adm')setOI(o,'ph',today);
   X.albH??=[];X.albH.push({n:num,o,from,to:today,h:T.n+T.tr+T.x,l:mv.length,f:today});sx();render();try{rBell()}catch{}
   albaran(o,'abi');toast('Albarán '+num+' enviado · empieza uno nuevo')}}
 document.addEventListener('click',e=>{const b=e.target.closest('#ow [data-w="abi"]');if(!b||!OW.o)return;e.stopPropagation();albaran(OW.o,'abi')},true);
@@ -4341,7 +4347,7 @@ function abiMvEdit(o,per,tab,id,from,to){const v=X.mv.find(x=>x.id===id);if(!v)r
  dlg.onclick=async e=>{if(e.target.closest('.cx'))return back();const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
   if(a==='bk')return back();
   if(a==='nx'){if(v.nx)delete v.nx;else v.nx=true;sx();render();bump();toast(v.nx?'Pasa al siguiente albarán':'Vuelve a este albarán');return back()}
-  if(a==='env'){if(v.cmp)v.cmp=false;v.env=!v.env;sx();render();bump();return back()}
+  if(a==='env'){if(v.cmp)v.cmp=false;v.env=!v.env,v.envT=Date.now();sx();render();bump();return back()}
   if(a==='del'){if(!await cf('¿Borrar esta línea del albarán?'+(m&&!v.imp?' El stock se corrige.':'')))return;if(m&&!v.imp&&v.q!=null)m.st=Math.round(((+m.st||0)+(+v.q||0))*1000)/1000;X.mv=X.mv.filter(x=>x.id!==id);sx();render();bump();toast('Línea borrada');return back()}};
  dlg.onsubmit=e=>{e.preventDefault();const f=dlg.querySelector('form'),qs=f.q.value.trim(),q=qs===''?null:parseFloat(qs.replace(',','.'));
   if(m&&!v.imp){const dq=(+q||0)-(+v.q||0);if(dq)m.st=Math.round(((+m.st||0)-dq)*1000)/1000}
@@ -5861,7 +5867,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=103;
+window.APPV=104;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6464,6 +6470,23 @@ input,select,textarea{background:#f7fafc!important;border-color:#aebfcd!importan
 .hero2 *{color:#fff!important}.hero2 small{color:#cffafe!important;opacity:1!important}
 .tot{color:#fff!important}.tot *{color:#fff!important}.tot small,.tot label{color:#cffafe!important}
 </style>
+<style>#gsave{width:auto!important;border-radius:999px!important;padding:0 13px!important}#gsave b{font-size:13.5px;font-weight:700;white-space:nowrap}</style>
+<script>
+/* v104: copia de seguridad local única antes de estrenar la protección de enviadas,
+   y botón Guardar que fuerza guardar en el móvil y sincronizar con la nube. */
+(()=>{try{if(!localStorage.getItem('sc-backup-v104'))localStorage.setItem('sc-backup-v104',JSON.stringify({t:new Date().toISOString(),equipo:S,fibra:F,extra:X,ped:PD,meta:M}))}catch{}
+const b=document.getElementById('gsave');if(!b)return;
+b.onclick=async()=>{b.disabled=true;const tx=b.querySelector('b'),old=tx?tx.textContent:'';if(tx)tx.textContent='Guardando…';
+ try{sx();save();sf();sm();try{localStorage.setItem('sc-ped',JSON.stringify(PD))}catch{}
+  if(!COL&&typeof cloudInit==='function'){try{await cloudInit()}catch{}}
+  if(COL){clearTimeout(stmr);await flush();let w=0;while(busy&&w++<40)await new Promise(r=>setTimeout(r,250));if(again)await flush()}
+  const h=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  if(COL&&!pendN()){setSyn('ok');toast('Guardado · '+h)}
+  else if(COL)toast('Guardado en el móvil · subiendo a la nube…')
+  else toast('Guardado en este móvil · '+h+' (sin conexión)')}
+ catch{toast('No se ha podido guardar: inténtalo otra vez')}
+ if(tx)tx.textContent=old;b.disabled=false}})();
+</script>
 </body></html>
 <style id="v100letras">
 /* v100 · letras negras (Iván 19/12): cabeceras claras con texto oscuro */
