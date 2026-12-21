@@ -22,7 +22,7 @@
  const TO=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'offline'}),ms))]);
  const mk=s=>({empty:s.empty,docs:s.docs.map(d=>({id:d.id,data:()=>d.data()}))});
  const wrap=()=>{const ref=F.collection(DB,'users',uid,'d');return{get:async()=>mk(await TO(F.getDocs(ref),12000)),
-  doc:k=>{const r=F.doc(ref,k);return{set:v=>TO(F.setDoc(r,v),9000),get:async()=>{const s=await TO(F.getDoc(r),9000);return{data:()=>s.data()}},delete:()=>TO(F.deleteDoc(r),9000)}},
+  doc:k=>{const r=F.doc(ref,k);return{set:v=>TO(F.setDoc(r,v),9000),get:async()=>{const s=await TO(F.getDoc(r),9000);return{exists:s.exists(),data:()=>s.data()}},delete:()=>TO(F.deleteDoc(r),9000)}},
   onSnapshot:(cb,er)=>F.onSnapshot(ref,s=>cb(mk(s)),er)}};
  window.claude={use:async n=>{if(n==='db'){await ready;return DB?{collection:()=>wrap()}:null}if(n==='user'){await ready;return{id:async()=>uid}}return null}};
 })();
