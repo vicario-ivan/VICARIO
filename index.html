@@ -5867,7 +5867,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=104;
+window.APPV=105;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6640,4 +6640,11 @@ html[data-sk][data-sk][data-sk] #sgr .cell.oc.split .half{min-height:46px!import
 html[data-sk][data-sk][data-sk] #sgr .cell.oc.split .half b{font-size:13px!important}
 html[data-sk][data-sk][data-sk] .apb{background:#0891b2!important;box-shadow:none!important;border-radius:16px!important}html[data-sk][data-sk][data-sk] .apb *{color:#fff!important;text-shadow:none!important;opacity:1!important}
 
+</style>
+<style id="v105guardar">
+/* v105 · botón Guardar legible: el texto quedaba oculto por .hb b{display:none} y la píldora blanca de v103 */
+html[data-sk][data-sk][data-sk] header #gsave{width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:999px!important;background:#0891b2!important;color:#fff!important;flex:none!important}
+html[data-sk][data-sk][data-sk] header #gsave b{display:block!important;color:#fff!important;font-size:13.5px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;opacity:1!important;max-height:none!important;overflow:visible!important}
+header #gsave{width:auto!important;padding:0 14px!important;border-radius:999px!important;background:#0891b2!important;color:#fff!important}
+header #gsave b{display:block!important;color:#fff!important;font-size:13.5px!important;font-weight:700!important;white-space:nowrap!important;opacity:1!important;max-height:none!important}
 </style>
