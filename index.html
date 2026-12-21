@@ -2109,6 +2109,7 @@ function ficha(p,back){const f={cur:[],epi:[],...(X.fic[p]||{})};f.epi=f.epi||[]
 /* --- avisos --- */
 function alerts(){return memo('alerts',alerts0).slice()}
 function alerts0(){const A=[];
+ if(window.VSA&&bkDue())A.push({c:'#0891b2',t:'Toca la copia de seguridad de la semana',s:(M.bk?'Última: '+lab(M.bk):'Aún no has hecho ninguna')+' · guárdala en tu Drive',go:backup});
  try{if(typeof PD!=='undefined')for(const p of PD){if(p.pre||p.st==='ok'||!p.fe||p.fe>=today)continue;A.push({c:'#ff3b30',t:'Pedido sin entregar: '+p.n+(typeof cirTxt==='function'&&cirTxt(p)?' · '+cirTxt(p):''),s:(p.o?short(p.o):(p.ref||'Pedido libre'))+' · entrega era el '+lab(p.fe),go:()=>pedEdit(p.id,p.o)})}}catch{}
  try{if(typeof PD!=='undefined'){const e2=add(today,2);for(const p of PD){if(p.pre||p.st==='ok'||!p.fe||p.fe<today||p.fe>e2)continue;A.push({c:'#ff9500',t:'Pedido '+(p.fe===today?'se entrega hoy':p.fe===add(today,1)?'se entrega mañana':'se entrega el '+lab(p.fe))+': '+p.n+(typeof cirTxt==='function'&&cirTxt(p)?' · '+cirTxt(p):''),s:(p.o?short(p.o):(p.ref||'Pedido libre'))+' · '+(PST[p.st]||PST.pend)[0],go:()=>pedEdit(p.id,p.o)})}}}catch{}
  for(const o of allObras()){if(!['curso','remates'].includes(ost(o)))continue;const i=oi(o);if(i.ff&&i.ff<today)A.push({c:'#ff3b30',t:'Fuera de plazo: '+short(o),s:'Fin previsto el '+lab(i.ff),go:()=>obra(o)});try{const r=rent(o);if(r&&r.ing>0&&r.mg<0)A.push({c:'#ff3b30',t:'Obra en pérdidas: '+short(o),s:eur(r.mg)+' de margen',go:()=>obra(o)})}catch{}}
@@ -2369,9 +2370,10 @@ $('#apl').onclick=async e=>{const fi=e.target.closest('[data-fi]');if(fi)return 
  else if(b.dataset.r){const n=P_[+b.dataset.r],m=await ask('Renombrar operario',n);if(!m||m===n)return;if(P_.includes(m))return toast('Ese nombre ya existe');
   S.personas=P_.map(x=>x===n?m:x);X.enc=X.enc.map(x=>x===n?m:x);X.hr.forEach(h=>{if(h.p===n)h.p=m});X.hrh.forEach(h=>{if(h.p===n)h.p=m});sx();for(const w in S.sem)if(S.sem[w][n]){S.sem[w][m]=S.sem[w][n];delete S.sem[w][n]}save();rAj();toast('Renombrado')}};
 $('#ap').onclick=async()=>{const v=await ask('Nuevo operario','','Nombre');if(!v)return;if(S.personas.includes(v))return toast('Ese nombre ya existe');S.personas.push(v);save();rAj();toast(v+' añadido')};
-async function backup(){if(await out('servi-conductos-copia-'+today+'.json',JSON.stringify({equipo:S,fibra:F,extra:X,ped:PD,meta:M,v:4}),'application/json')){M.bk=today;sm();render()}}
+const bkDays=()=>M.bk?Math.round((D(today)-D(M.bk))/864e5):null,bkDue=()=>{const n=bkDays();return n==null||n>=7};
+async function backup(){if(await out('vicario-copia-'+today+'.json',JSON.stringify({equipo:S,fibra:F,extra:X,ped:PD,planos:window.PN||[],meta:M,v:5}),'application/json')){M.bk=today;sm();render();toast('Copia hecha. Te aviso en 7 días')}}
 $('#ex').onclick=backup;$('#im').onclick=()=>$('#fl').click();
-$('#fl').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.equipo||!Array.isArray(j.equipo.personas)||!j.fibra)throw 0;if(!await cf('Esto sustituye los datos actuales. ¿Seguir?'))return;S=j.equipo;S.obras??=[];S.sem??={};F=j.fibra;F.items??=[];F.s??={};F.saved??=[];X=j.extra||{};normX();if(Array.isArray(j.ped)){PD=j.ped;try{localStorage.setItem('sc-ped',JSON.stringify(PD))}catch{}if(typeof spd==='function')spd()}if(j.meta&&typeof j.meta==='object'){M={...j.meta};sm()}put('sc-equipo',S);put('sc-fibra',F);put('sc-extra',X);if(COL){Object.entries(F.s).forEach(([k,v])=>{if($('#'+k))$('#'+k).value=v});fields();render();toast('Copia importada')}else location.reload()}catch{toast('Archivo no válido')}finally{e.target.value=''}};
+$('#fl').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.equipo||!Array.isArray(j.equipo.personas)||!j.fibra)throw 0;if(!await cf('Esto sustituye los datos actuales. ¿Seguir?'))return;S=j.equipo;S.obras??=[];S.sem??={};F=j.fibra;F.items??=[];F.s??={};F.saved??=[];X=j.extra||{};normX();if(Array.isArray(j.ped)){PD=j.ped;try{localStorage.setItem('sc-ped',JSON.stringify(PD))}catch{}if(typeof spd==='function')spd()}if(Array.isArray(j.planos)){window.PN=j.planos;try{localStorage.setItem('sc-pn',JSON.stringify(j.planos))}catch{}}if(j.meta&&typeof j.meta==='object'){M={...j.meta};sm()}put('sc-equipo',S);put('sc-fibra',F);put('sc-extra',X);if(COL){Object.entries(F.s).forEach(([k,v])=>{if($('#'+k))$('#'+k).value=v});fields();render();toast('Copia importada')}else location.reload()}catch{toast('Archivo no válido')}finally{e.target.value=''}};
 
 /* ---------- guardado en la cuenta (cuando se abre como página de Claude) ---------- */
 let COL=null,last={},busy=false,again=false,stmr,CINI=false;
@@ -2479,7 +2481,7 @@ function rHoy(){const i=(dow+6)%7,fh=festOf(today),we=i>=5||!!fh,s=wselOf(curWk)
  const tot=VP.length,pct=tot?Math.round((w+a)/tot*100):0,fd0=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}),fd=fd0[0].toUpperCase()+fd0.slice(1);
  HA=alerts().filter(x=>!x.k);if(u&&!we)HA.unshift({c:'#ff9500',t:`${u} operario${u==1?'':'s'} sin asignar hoy`,s:'Toca para repartirlos en obra',go:()=>{wk=curWk;di=i;filt='un';go('eq')}});
  const OL=Object.entries(OH).sort((x,y)=>y[1].h-x[1].h),{T,O}=tots(curWk),end=add(curWk,6),m2w=X.mv.filter(v=>v.t==='out'&&v.f>=curWk&&v.f<=end).reduce((t,v)=>t+m2of(v),0);
- $('#hoy').innerHTML=`<button class="hero" data-h="eq"><div class="hdt">${fd}</div><div class="hn">${w}<small>/ ${tot}</small></div><div class="hl">${fh?'operarios trabajando hoy · festivo ('+esc(fh)+')':we?'operarios trabajando este fin de semana':'operarios trabajando hoy'}</div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hch">${u&&!we?`<span class="wn">${u} sin asignar</span>`:''}${a?`<span>${a} ausente${a==1?'':'s'}</span>`:''}<span>${fmt(h)} h hoy</span><span>${OL.length} obra${OL.length==1?'':'s'}</span></div></button>
+ $('#hoy').innerHTML=`${window.VSA&&bkDue()?`<button class="bkw" data-h="bkp">${IC.cloud}<span class="f1"><b>Copia de seguridad de la semana</b><small>${M.bk?'La última es del '+lab(M.bk):'Aún no has hecho ninguna'} · toca y elige Drive</small></span>${IC.r}</button>`:''}<button class="hero" data-h="eq"><div class="hdt">${fd}</div><div class="hn">${w}<small>/ ${tot}</small></div><div class="hl">${fh?'operarios trabajando hoy · festivo ('+esc(fh)+')':we?'operarios trabajando este fin de semana':'operarios trabajando hoy'}</div><div class="hbar"><i style="width:${pct}%"></i></div><div class="hch">${u&&!we?`<span class="wn">${u} sin asignar</span>`:''}${a?`<span>${a} ausente${a==1?'':'s'}</span>`:''}<span>${fmt(h)} h hoy</span><span>${OL.length} obra${OL.length==1?'':'s'}</span></div></button>
  <button class="say" data-h="say"><span class="sayi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></span><span class="f1"><b>Dile a la app</b><small>«Marc y Joan 8 h en Abrera, 6 placas y una tarea…»</small></span>${IC.r}</button>
  <button class="say" data-h="parte" style="background:linear-gradient(135deg,#34c759,#1f9e48)!important;box-shadow:0 8px 24px rgba(52,199,89,.3)!important"><span class="sayi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="f1"><b>Parte de hoy</b><small>Quién estuvo dónde, m² montados, material y pedidos</small></span>${IC.r}</button>
  <div class="qa"><button data-h="foto"><span>${IC.cam}</span>Foto albarán</button><button data-h="eq"><span>${IC.users}</span>Asignar</button><button data-h="sal"><span>${IC.box}</span>Material</button><button data-h="cua"><span>${IC.send}</span>Cuadrante</button></div>
@@ -2497,7 +2499,7 @@ $('#hoy').onclick=e=>{const b=e.target.closest('[data-h],[data-k],[data-ho],[dat
  if(a&&a.startsWith('t-')){try{if(a==='t-ob'){obSt='act';try{obView='obras'}catch{}go('ob')}else if(a==='t-al'){alSeg='ped';go('al')}else if(a==='t-pd')go('pd');else if(a==='t-of'){alSeg='mov';mvF='pend';go('al')}}catch{go(a==='t-ob'?'ob':a==='t-pd'?'pd':'al')}return}
  if(b.dataset.k!=null){HA[+b.dataset.k]?.go();return}
  if(b.dataset.ho!=null){wk=curWk;const o=b.dataset.ho;if(o==='(sin obra)'){di=(dow+6)%7;go('eq')}else owOpen(o);return}
- if(a==='eq'){wk=curWk;di=(dow+6)%7;filt='all';go('eq')}else if(a==='foto')fotoAlb('');else if(a==='sal')salida('');else if(a==='av')avisos();else if(a==='say')sayOpen();else if(a==='parte')parteHoy();else if(a==='cua'){wk=curWk;go('se');setTimeout(cuadEnc,50)}};
+ if(a==='eq'){wk=curWk;di=(dow+6)%7;filt='all';go('eq')}else if(a==='foto')fotoAlb('');else if(a==='sal')salida('');else if(a==='av')avisos();else if(a==='say')sayOpen();else if(a==='bkp')backup();else if(a==='parte')parteHoy();else if(a==='cua'){wk=curWk;go('se');setTimeout(cuadEnc,50)}};
 
 /* ---------- gestos ---------- */
 function comoAyer(n){const[sw,si]=di?[wk,di-1]:[add(wk,-7),4],src=get(sw,n)[si];if(dayInfo(n,di).e!=='Sin asignar')return toast(n+' ya tiene este día apuntado');if(src.e==='Sin asignar')return toast(n+' no tiene nada el día anterior');const c=structuredClone(src);c.t.forEach(t=>{if(+t.n===defH(si))t.n=defH(di)});row(wk,n)[di]=c;save();render();toast(n+': '+(c.e==='Trabajo'?short(c.t[0]?.o||'igual que ayer'):c.e))}
@@ -5859,7 +5861,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=101;
+window.APPV=102;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6488,4 +6490,9 @@ input,select,textarea{background:#f7fafc!important;border-color:#aebfcd!importan
 header .hd{gap:6px!important}html[data-sk] header h1 #htt{font-size:20px!important;letter-spacing:.02em!important}
 #eqa:not(:empty){display:grid!important;grid-template-columns:1fr 1fr!important}#eqa .b{min-width:0}}
 body.vlite #hfoto{display:none!important}body.vlite #hr>.r2:has(#hfoto){grid-template-columns:1fr}
+</style>
+<style id="v102">
+/* v102 · aviso semanal de copia de seguridad */
+.bkw{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;margin:0 0 10px;padding:12px 14px;border-radius:18px;background:#ecfeff;border:1.5px solid #0891b2;color:#164e63}
+.bkw b{display:block;font-size:15px}.bkw small{display:block;color:#33606f;margin-top:2px}.bkw svg{flex:none}
 </style>
