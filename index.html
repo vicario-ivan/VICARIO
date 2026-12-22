@@ -1597,7 +1597,7 @@ function albaran(o,per='abi',tab='pend'){
  ${(()=>{const mP=mv.filter(v=>!v.env),mE=mv.filter(v=>v.env),L=tab==='env'?mE:mP;return `<div class="card"><h3>Material</h3><div class="seg" style="margin-top:4px"><button type="button" class="chip${tab!=='env'?' on':''}" data-alt="pend" style="--c:#007aff">Falta enviar (${mP.length})</button><button type="button" class="chip${tab==='env'?' on':''}" data-alt="env" style="--c:#34c759">Enviado (${mE.length})</button></div>${L.length?L.map(v=>`<div class="it abmi ${v.cmp?'c':v.env?'e':'p'}" data-amv="${v.id}" style="background:${v.cmp?'#ff95001c':v.env?'#34c75914':'#007aff1c'};border-radius:10px;padding:9px 10px;margin-bottom:4px;border:0"><span class="f1"><b>${esc(mvN(v))}</b><br><small>${esc(fd(v))}${m2of(v)?' · '+f2(m2of(v))+' m²':''}${v.nt?' · '+esc(v.nt):''}${v.cmp?' · por comprobar':''}</small></span><b>${esc(qtxt(v))}</b><i class="abch">›</i></div>`).join(''):`<small>${!mv.length?'Sin material en este periodo.':tab==='env'?'Todavía no hay material enviado a oficina en este periodo.':'Nada pendiente: todo el material está enviado a oficina.'}</small>`}
  <button type="button" class="gh abadd" data-a="addm">+ Añadir material</button>${per==='abi'?abiNx(o):''}${m2?`<p style="margin:10px 0 0;font-weight:700">Fibra total: ${f2(m2)} m²</p>`:''}<p style="margin:6px 0 0"><small>${tab==='env'?'Material ya enviado a oficina':'Azul: pendiente de enviar a oficina · naranja: por comprobar'}</small></p></div>`})()}
  <div class="card"><h3>Observaciones</h3><textarea name="abn" class="abn" rows="3" maxlength="600" placeholder="Ej. Falta montar rejillas planta 2">${esc(oi(o).abn||'')}</textarea><small>Salen en el PDF del albarán.</small></div>
- <div class="r2" style="margin-bottom:8px"><button type="button" class="b" data-a="firma">${IC.pen}${SIG?.o===o?'Firmado':'Firma cliente'}</button><button type="button" class="b" data-a="drive">${IC.cloud}Pasar al Drive</button></div>${per==='abi'?`<button type="button" class="pri w abisend" data-a="abisend" style="min-height:52px;margin-bottom:8px"${T.n+T.tr+T.x||mv.length?'':' disabled'}>${IC.send} Enviar albarán y empezar uno nuevo</button><button type="button" class="b w" data-a="pdf" style="margin-bottom:8px">${IC.share} Solo vista previa</button>`:`<button type="button" class="pri w" data-a="pdf" style="min-height:48px;margin-bottom:8px">${IC.share} Vista previa y enviar PDF</button>`}<div class="r2"><button type="button" class="b" data-a="cp">${IC.copy}Copiar texto</button><button type="button" class="b" data-a="csv">CSV</button></div>
+ <div class="r2" style="margin-bottom:8px"><button type="button" class="b" data-a="firma">${IC.pen}${SIG?.o===o?'Firmado':'Firma cliente'}</button><button type="button" class="b" data-a="drive">${IC.cloud}Pasar al Drive</button></div>${per==='abi'?`<button type="button" class="pri w abisend" data-a="abisendpend" style="min-height:56px;margin-bottom:8px;font-size:17px"${pd?'':' disabled'}>${IC.send} Enviar solo pendiente (${pd} línea${pd==1?'':'s'})</button><button type="button" class="b w" data-a="abisend" style="min-height:48px;margin-bottom:8px"${T.n+T.tr+T.x||mv.length?'':' disabled'}>Enviar todo y empezar uno nuevo</button><button type="button" class="b w" data-a="pdf" style="margin-bottom:8px">${IC.share} Solo vista previa</button>`:`<button type="button" class="pri w" data-a="pdf" style="min-height:48px;margin-bottom:8px">${IC.share} Vista previa y enviar PDF</button>`}<div class="r2"><button type="button" class="b" data-a="cp">${IC.copy}Copiar texto</button><button type="button" class="b" data-a="csv">CSV</button></div>
  ${pd?`<button type="button" class="pri w" data-a="env" style="margin-top:10px">Marcar ${pd} línea${pd==1?'':'s'} como enviada${pd==1?'':'s'} a oficina</button>`:''}
  <button type="button" class="gh w" data-a="back" style="margin-top:6px">← Volver a la obra</button></form>`;
  dlg.onchange=null;dlg.oninput=e=>{if(e.target.name==='abn'){(X.ob[o]??={}).abn=e.target.value;clearTimeout(albaran.t);albaran.t=setTimeout(sx,700)}};dlg.onsubmit=e=>e.preventDefault();
@@ -1606,6 +1606,7 @@ function albaran(o,per='abi',tab='pend'){
   if(pr)return albaran(o,pr.dataset.per,tab);
   const at=ev.target.closest('[data-alt]');if(at)return albaran(o,per,at.dataset.alt);
   if(['pdf','cp','csv'].includes(a)&&oi(o).cb==='adm'){setOI(o,'ph',to&&to<today?to:today);rBell()}
+  if(a==='abisendpend')return abiSend(o,from,P,T,mv.filter(v=>!v.env&&!v.cmp),hh,pn,true);
   if(a==='abisend')return abiSend(o,from,P,T,mv,hh,pn);
   if(a==='abid')return abiDate(o);
   if(a==='back')obra(o);
@@ -4173,12 +4174,12 @@ function abiCard(o){const d=abiData(o),i=oi(o);return `<button type="button" cla
 async function abiDate(o){const cur=abiFrom(o);dlg.innerHTML=`<form class="in">${shd('Inicio del albarán','Desde qué día cuenta el albarán abierto',null)}<div class="card"><label style="margin-top:0">Empieza el<input type="date" name="d" value="${cur}"></label><small style="display:block;margin-top:8px">Normalmente se pone solo: el día siguiente al último albarán enviado.</small></div><div class="bt"><button type="button" class="b cx">Cancelar</button><button class="pri">Guardar</button></div></form>`;
  dlg.onclick=e=>{if(e.target.closest('.cx'))albaran(o,'abi')};dlg.onchange=null;dlg.oninput=null;
  dlg.onsubmit=e=>{e.preventDefault();const v=dlg.querySelector('[name=d]').value;if(v){setOI(o,'ab',add(v,-1));setOI(o,'abd',v);sx();render()}albaran(o,'abi')};if(!dlg.open)dlg.showModal()}
-async function abiSend(o,from,P,T,mv,hh,pn){toast('Preparando PDF…');let J;try{J=await pdfLib()}catch{return toast('No se pudo cargar el generador de PDF')}
+async function abiSend(o,from,P,T,mv,hh,pn,pendOnly){toast('Preparando PDF…');let J;try{J=await pdfLib()}catch{return toast('No se pudo cargar el generador de PDF')}
  const num=window.nextNum(),doc=new J({unit:'mm',format:'a4'});window.albDraw(doc,o,from,today,P,T,mv,hh,'',num);
  if(await out(num+' '+window.albSlug(o)+'.pdf',doc.output('blob'),'application/pdf',{title:'Albarán '+num})){
-  mv.forEach(v=>{if(!v.cmp)v.env=true,v.envT=Date.now()});mvObra(o).forEach(v=>{if(v.nx)delete v.nx});(X.ob[o]??={}).abn='';setOI(o,'ab',today);setOI(o,'abd','');if(oi(o).cb==='adm')setOI(o,'ph',today);
+  mv.forEach(v=>{if(!v.cmp)v.env=true,v.envT=Date.now()});if(!pendOnly){mvObra(o).forEach(v=>{if(v.nx)delete v.nx});(X.ob[o]??={}).abn='';setOI(o,'ab',today);setOI(o,'abd','');if(oi(o).cb==='adm')setOI(o,'ph',today)}
   X.albH??=[];X.albH.push({n:num,o,from,to:today,h:T.n+T.tr+T.x,l:mv.length,f:today});sx();render();try{rBell()}catch{}
-  albaran(o,'abi');toast('Albarán '+num+' enviado · empieza uno nuevo')}}
+  albaran(o,'abi');toast(pendOnly?'Solo pendiente enviado · albarán '+num:'Albarán '+num+' enviado · empieza uno nuevo')}}
 document.addEventListener('click',e=>{const b=e.target.closest('#ow [data-w="abi"]');if(!b||!OW.o)return;e.stopPropagation();albaran(OW.o,'abi')},true);
 </script>
 <style>
@@ -5867,7 +5868,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=105;
+window.APPV=106;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
