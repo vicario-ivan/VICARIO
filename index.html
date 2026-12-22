@@ -1382,7 +1382,7 @@ const FIB=m=>!!m&&(m.id==='p240'||m.id==='p300'),fibT=m=>{let q=0,a=0;X.mv.forEa
 const mName=id=>matBy(id)?.n||'(material borrado)';
 const mUnit=id=>matBy(id)?.u||'ud';
 const mvN=v=>v.mn||mName(v.m),mvU=v=>v.u!=null?v.u:mUnit(v.m);
-const m2of=v=>{if(v.m2!=null)return +v.m2||0;const m=matBy(v.m);return m&&m.m2?(+v.q||0)*m.m2:0};
+const m2of=v=>{if(v.m2!=null&&+v.m2)return +v.m2;const m=matBy(v.m);if(m&&m.m2)return (+v.q||0)*m.m2;const n=norm(mvN(v)),u=norm(mvU(v));if(!/(fibra|placa|climaver|ursa|neto)/.test(n))return 0;const per=/(^|[^0-9])2[,.]?40?([^0-9]|$)|2400/.test(n)?2.88:/(^|[^0-9])3[,.]?00?([^0-9]|$)|3000/.test(n)?3.6:0;if(!per)return 0;const mult=/caja/.test(u)?6:/palet/.test(u)?46:1;return (+v.q||0)*mult*per};
 const qtxt=v=>(v.q==null||v.q===''?'—':fmt(v.q))+(mvU(v)?' '+mvU(v):'');
 const fd=v=>v.fl||(v.f?lab(v.f):'Sin fecha');
 const mvSt=v=>v.cmp?['Comprobar','#ff9500']:v.env?['Enviado','#34c759']:['Pendiente','#007aff'];
@@ -2263,7 +2263,7 @@ async function albPdf(o,from,to,P,T,mv,hh,pn,his){toast('Preparando PDF…');let
  if(hh.length){y=doc.lastAutoTable.finalY+3;doc.autoTable({startY:y,head:[['Fecha','Detalle (horas anteriores)','Horas']],body:hh.map(h=>[pt(h.fl||(h.f?D(h.f).toLocaleDateString('es-ES',{timeZone:'UTC'}):'')),pt(h.det),fmt(h.n)+(h.x?' +'+fmt(h.x):'')]),headStyles:{fillColor:[120,128,140]},styles:{fontSize:8},columnStyles:{2:{halign:'right'}}})}
  y=doc.lastAutoTable.finalY+6;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('MATERIAL',14,y);
  const m2=mv.reduce((s,v)=>s+m2of(v),0);
- doc.autoTable(his?{startY:y+2,head:[['Material (total)','Cantidad','Ud.','m2']],body:mv.map(v=>[pt(mvN(v)),fmt(v.q),pt(mvU(v)),v.m2?f2(v.m2):'']),foot:m2?[['Total fibra','','',f2(m2)+' m2']]:undefined,headStyles:{fillColor:G},footStyles:{fillColor:[232,241,255],textColor:[8,64,160]},styles:{fontSize:8.5},columnStyles:{1:{halign:'right'},3:{halign:'right'}}}:{startY:y+2,head:[['Fecha','Material','Cantidad','Ud.','m2','Estado']],body:mv.map(v=>[pt(fd(v)),pt(mvN(v)),v.q==null?'-':fmt(v.q),pt(mvU(v)),m2of(v)?f2(m2of(v)):'',v.cmp?'Comprobar':v.env?'Enviado':'Pendiente']),foot:m2?[['','Total fibra','','',f2(m2)+' m2','']]:undefined,headStyles:{fillColor:G},footStyles:{fillColor:[232,241,255],textColor:[8,64,160]},styles:{fontSize:8.5},columnStyles:{2:{halign:'right'},4:{halign:'right'}}});
+ doc.autoTable(his?{startY:y+2,head:[['Material (total)','Cantidad','Ud.','m2']],body:mv.map(v=>[pt(mvN(v)),fmt(v.q),pt(mvU(v)),m2of(v)?f2(m2of(v)):'']),foot:m2?[['Total fibra','','',f2(m2)+' m2']]:undefined,headStyles:{fillColor:G},footStyles:{fillColor:[232,241,255],textColor:[8,64,160]},styles:{fontSize:8.5},columnStyles:{1:{halign:'right'},3:{halign:'right'}}}:{startY:y+2,head:[['Fecha','Material','Cantidad','Ud.','m2','Estado']],body:mv.map(v=>[pt(fd(v)),pt(mvN(v)),v.q==null?'-':fmt(v.q),pt(mvU(v)),m2of(v)?f2(m2of(v)):'',v.cmp?'Comprobar':v.env?'Enviado':'Pendiente']),foot:m2?[['','Total fibra','','',f2(m2)+' m2','']]:undefined,headStyles:{fillColor:G},footStyles:{fillColor:[232,241,255],textColor:[8,64,160]},styles:{fontSize:8.5},columnStyles:{2:{halign:'right'},4:{halign:'right'}}});
  y=doc.lastAutoTable.finalY+14;if(y>262){doc.addPage();y=30}doc.setDrawColor(150);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.rect(14,y,85,24);doc.rect(W-99,y,85,24);doc.text('Firma Servi-conductos',16,y+5);doc.text('Conforme cliente',W-97,y+5);if(SIG&&SIG.o===o){try{doc.addImage(SIG.img,'PNG',W-97,y+6.5,52,14)}catch{}doc.setFontSize(7.5);doc.text(pt((SIG.n?SIG.n+' · ':'')+D(SIG.f).toLocaleDateString('es-ES',{timeZone:'UTC'})),W-97,y+22.5)}
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(120);doc.text(pt(num+' · '+nm+' · página '+i+' de '+n),W/2,290,{align:'center'})}
  const blob=doc.output('blob');if(await out((his?'Historico':num)+' '+norm(short(o)).replace(/[^a-z0-9]+/g,'-')+'.pdf',blob,'application/pdf',{title:his?'Albarán histórico':'Albarán '+num})){if(!his){X.albN[yr]=Math.max(X.albN[yr]||100,nN);sx()}toast(his?'PDF histórico listo':'PDF enviado: '+num)}}
@@ -5868,7 +5868,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=106;
+window.APPV=107;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
