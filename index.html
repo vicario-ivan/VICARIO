@@ -1369,7 +1369,7 @@ const obWeeks=o=>{const R={};for(const w in S.sem)for(const n in S.sem[w]){if(X.
 const oi=o=>X.ob[o]||{},ost=o=>oi(o).st||'curso',arch=o=>ost(o)==='acabada'&&(!oi(o).fa||add(oi(o).fa,3)<=today);
 const setOI=(o,k,v)=>{(X.ob[o]??={})[k]=v;sx()};
 const eur=n=>(Math.round(+n||0)).toLocaleString('es-ES')+' €',eur2=n=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).format(+n||0)+' €';
-function rent(o){const i=oi(o),c=X.cfg||{},ch=+c.ch||0;if(!ch||!i.cb)return null;const{T}=hoursObra(o),hc=T.n+T.tr+T.x;let mat=0,sinp=0;for(const v of mvObra(o)){if(v.t!=='out')continue;const m=v.m?matBy(v.m):null;if(m&&+m.pr>0)mat+=(+v.q||0)*m.pr;else if(!FIB(m))sinp++}
+function rent(o){const i=oi(o),c=X.cfg||{},ch=+c.ch||0;if(!ch||!i.cb)return null;const{T}=hoursObra(o),hc=T.n+T.tr+T.x;let mat=0,sinp=0;for(const v of mvObra(o)){if(v.t!=='out')continue;const m=v.m?matBy(v.m):null;const ne=netoEurOf(v);if(ne)mat+=ne;else if(m&&+m.pr>0)mat+=(+v.q||0)*m.pr;else if(!FIB(m)&&!m2of(v))sinp++}
  let ing=0,base='';if(i.cb==='adm'){const ta=+i.ta||+c.ta||0;if(!ta)return null;ing=(T.n+T.x)*ta;base=fmt(T.n+T.x)+' h × '+f2(ta)+' €/h'}else{const pm=+i.pm2||+c.pm2||0;if(!pm)return null;const m2=+i.m2h||mvObra(o).reduce((s,v)=>s+m2of(v),0);ing=m2*pm;base=f2(m2)+' m² × '+f2(pm)+' €/m²'}
  const mo=hc*ch,mg=ing-mo-mat;return{ing,mo,mat,mg,pct:ing>0?mg/ing*100:0,sinp,base,hc}}
 const PHC={};
@@ -3459,7 +3459,7 @@ function owDraw(){const o=OW.o;if(!o)return;const el=$('#owc'),i=oi(o),ps=parts(
   b+=`<div class="owqs owqs3">${owBtn('sal',IC.box,'+ Material','#ff9500')}${owBtn('foto',IC.cam,'Foto albarán','#0a84ff')}${owBtn('alb',IC.cal,'Albarán','#5e5ce6')}</div>`;
   b+=owSec('Material gastado',L.length?`<div class="owl">${L.slice(0,80).map(v=>{const[mt,mc]=mvSt(v);return `<div class="owli"><span class="f1">${esc(mvN(v))}<small>${fd(v)}${m2of(v)?' · '+f2(m2of(v))+' m²':''}</small></span><b>${esc(qtxt(v))}</b><span class="tag" style="--c:${mc}">${mt}</span></div>`}).join('')}</div>${L.length>80?`<small class="owe">Y ${L.length-80} líneas más en el albarán.</small>`:''}`:'<small class="owe">Todavía no hay material apuntado.</small>',`<small>${L.length} línea${L.length==1?'':'s'}${pe?' · '+pe+' pend.':''}</small>`)}
  if(T==='his'){const G=hisMat(o),HP=Object.entries(H.P).filter(([,v])=>v.n||v.tr||v.x).sort((a,b)=>a[0]===HPRE?1:b[0]===HPRE?-1:b[1].n-a[1].n);
-  b+=`<div class="owk owk3" style="margin:4px 0 10px"><span><b>${fmt(Math.round(H.T.n))}</b><i>horas</i></span><span><b>${f2(m2)}</b><i>m² fibra</i></span><span><b>${G.length}</b><i>materiales</i></span></div>`;
+  b+=`<div class="owk owk3" style="margin:4px 0 10px"><span><b>${fmt(Math.round(H.T.n))}</b><i>horas</i></span><span><b>${f2(m2)}</b><i>m² fibra${(()=>{const NT=netoTot(mvObra(o).filter(v=>v.t==='out'));return NT.nm2?'<br>'+eur2(NT.eur)+' Neto':''})()}</i></span><span><b>${G.length}</b><i>materiales</i></span></div>`;
   b+=`<div class="owqs owqs3">${owBtn('hpdf',IC.share,'PDF histórico','#5e5ce6')}${owBtn('hcp',IC.copy,'Copiar texto','#30b350')}${owBtn('alb',IC.cal,'Albarán','#0a84ff')}</div>`;
   b+=owSec('Horas totales',HP.length?`<div class="owl">${HP.map(([n,v])=>`<div class="owli"><span class="f1">${esc(n)}${v.tr||v.x?`<small>${v.tr?fmt(v.tr)+' h transp.':''}${v.tr&&v.x?' · ':''}${v.x?fmt(v.x)+' h extra':''}</small>`:''}</span><b>${fmt(Math.round(v.n*10)/10)} h</b></div>`).join('')}<div class="owli"><span class="f1"><b>Total</b>${H.T.tr||H.T.x?`<small>${H.T.tr?fmt(H.T.tr)+' h transp.':''}${H.T.tr&&H.T.x?' · ':''}${H.T.x?fmt(H.T.x)+' h extra':''}</small>`:''}</span><b>${fmt(Math.round(H.T.n*10)/10)} h</b></div></div>`:'<small class="owe">Aún no hay horas.</small>');
   b+=owSec('Material total',G.length?`<div class="owl">${G.map(g=>`<div class="owli"><span class="f1">${esc(g.n)}${g.m2?`<small>${f2(g.m2)} m²</small>`:''}</span><b>${fmt(Math.round(g.q*100)/100)}${g.u?' '+esc(g.u):''}</b></div>`).join('')}</div>`:'<small class="owe">Todavía no hay material apuntado.</small>',`<small>desde el inicio</small>`)}
@@ -5880,7 +5880,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=111;
+window.APPV=112;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
