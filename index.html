@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="manifest.webmanifest?v=7">
+<link rel="manifest" href="manifest.webmanifest?v=8">
 <link rel="icon" type="image/svg+xml" href="icon-v7.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-v7.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-v8-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2157,7 +2157,7 @@ function avisos(){const A=alerts();
 const NTF={get on(){try{return localStorage.getItem('vc-ntf')==='1'}catch{return false}},set on(v){try{localStorage.setItem('vc-ntf',v?'1':'0')}catch{}}};
 const avUrg=()=>alerts().filter(a=>a.c==='#ff3b30'||a.c==='#ff9500');
 const ntfOk=()=>NTF.on&&'Notification'in window&&Notification.permission==='granted';
-async function avShow(t,o){o={icon:'icon-v7.svg',badge:'icon-v7.svg',lang:'es',...o,data:{av:1}};try{const rg=await navigator.serviceWorker?.getRegistration?.();if(rg){await rg.showNotification(t,o);return}}catch{}try{new Notification(t,o)}catch{}}
+async function avShow(t,o){o={icon:'icon-v8-192.png',badge:'icon-v8-192.png',lang:'es',...o,data:{av:1}};try{const rg=await navigator.serviceWorker?.getRegistration?.();if(rg){await rg.showNotification(t,o);return}}catch{}try{new Notification(t,o)}catch{}}
 async function avPush(){const U=avUrg();
  try{if(navigator.clearAppBadge)await navigator.clearAppBadge()}catch{}
  try{const c=await caches.open('vicario-av');await c.put('av.json',new Response(JSON.stringify({d:today,n:U.length,t:U.slice(0,5).map(a=>a.t)}),{headers:{'content-type':'application/json'}}))}catch{}
@@ -5702,7 +5702,7 @@ if(localStorage.getItem(LS)==='1')setTimeout(()=>{try{document.querySelectorAll(
 window.invOpen=()=>{const url=(window.VSA?location.origin+location.pathname:'https://vicario-ivan.github.io/VICARIO/');let d=document.getElementById('invd');if(!d){d=document.createElement('dialog');d.id='invd';document.body.append(d)}
  const q=qrcode(0,'H');q.addData(url);q.make();const n=q.getModuleCount();let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))r+=`M${x+4} ${y+4}h1v1h-1z`;
  d.innerHTML=`<div class="invw"><div class="invh"><b>Invitar compañeros</b><button type="button" class="invx" data-x>Cerrar</button></div><p>Que tu compañero apunte la cámara del móvil a este código. Se abre Vicario y se instala con <b>Compartir → Añadir a pantalla de inicio</b> (iPhone) o <b>⋮ → Instalar</b> (Android).</p>
- <div class="invq"><svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${r}" fill="#000"/></svg><img src="${window.VSA?'sello2.png':'sello2.png'}" alt=""></div>
+ <div class="invq"><svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${r}" fill="#000"/></svg><img src="icon-v8-192.png" alt=""></div>
  <div class="invu">${url.replace(/^https:\/\//,'')}</div><div class="invb"><button type="button" class="pri" data-sh>Compartir enlace</button><button type="button" class="b" data-cp>Copiar</button></div>
  <p class="invn">Cada compañero se crea su cuenta y empieza con la app vacía. Si quieres que vea tus datos, díselo a Claude.</p></div>`;
  d.onclick=async e=>{if(e.target===d||e.target.closest('[data-x]'))return d.close();if(e.target.closest('[data-sh]')){try{await navigator.share({title:'Vicario',text:'Instala Vicario, la app de obras:',url})}catch{}return}if(e.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(url);toast('Enlace copiado')}catch{toast(url)}}};
@@ -5875,7 +5875,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=113;
+window.APPV=114;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
