@@ -5877,7 +5877,7 @@ new MutationObserver(()=>{clearTimeout(window._fabT);window._fabT=setTimeout(pla
 #ob>#prox button sup{position:static!important;margin-left:2px}
 </style>
 <script>
-window.APPV=115;
+window.APPV=116;
 (()=>{const run=async force=>{if(!window.VSA&&!force)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok){if(force)toast('Ya tienes la última versión ('+APPV+')');return}const j=await r.json(),v=+j.v||0;if(v>APPV){const k='upd-'+v;if(sessionStorage.getItem(k)&&!force)return;sessionStorage.setItem(k,'1');toast('Actualizando a la versión '+v+'…');try{const ks=await caches.keys();await Promise.all(ks.map(x=>caches.delete(x)))}catch{}try{const rg=await navigator.serviceWorker?.getRegistration();await rg?.update()}catch{}setTimeout(()=>location.reload(),700)}else if(force)toast('Ya tienes la última versión ('+APPV+')')}catch{if(force)toast('Sin conexión')}};window.chkUpd=run;setTimeout(()=>run(),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()})})();
 </script>
 <script>
@@ -6508,7 +6508,7 @@ html[data-sk=bevel][data-sk][data-sk][data-sk] :is(.card,.ob,.pc,.bvt){border-ra
 html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body :is(.say,#qkfab,.days button.tod.on,.days .tod.on):is(*,#x),html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body :is(.say,#qkfab,.days button.tod.on,.days .tod.on):is(*,#x) *{color:#15161a!important}
 html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body #qkfab:is(*,#x) svg{stroke:#15161a!important}
 html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body .say:is(*,#x) .sayi{background:rgba(0,0,0,.09)!important}
-html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body .days .tod:is(*,#x)::before,html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body .days .tod:is(*,#x)::after{color:#fff!important}
+html.dark[data-sk=bevel][data-sk][data-sk][data-sk][data-sk] body .days .tod:is(*,#x) .hoyB:is(*,#x){color:#fff!important}
 html[data-sk=bevel][data-sk][data-sk][data-sk] body #qkfab:is(*,#x){box-shadow:0 6px 18px rgba(0,0,0,.28)!important}
 @media(max-width:759px){html[data-sk=bevel][data-sk][data-sk] body #oli.bvg:is(*,#x){grid-template-columns:1fr 1fr!important}}
 #temac .tmg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
